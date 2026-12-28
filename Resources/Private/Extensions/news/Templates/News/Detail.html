@@ -11,7 +11,7 @@
             </f:if>
         </n:format.nothing>
 
-        <f:variable name="shareUrl"><n:link newsItem="{newsItem}" settings="{settings}" uriOnly="1" /></f:variable>
+        <f:variable name="shareUrl"><n:link newsItem="{newsItem}" settings="{settings}" uriOnly="1" configuration="{forceAbsoluteUrl: 1}" /></f:variable>
 
         <div class="row g-4">
             <div class="{f:if(condition: '{newsItem.allRelatedSorted} || {newsItem.isEvent}', then: 'col-lg-8', else: 'col-12')}">
