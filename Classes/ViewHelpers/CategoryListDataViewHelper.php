@@ -38,7 +38,8 @@ class CategoryListDataViewHelper extends AbstractViewHelper
 
         $categoryQuery = $connection->createQueryBuilder();
         $categoryQuery
-            ->select('c.uid', 'COALESCE(t.title, c.title) AS title')
+            ->select('c.uid')
+            ->addSelectLiteral('c.title AS baseTitle', 'COALESCE(t.title, c.title) AS title')
             ->from('sys_category', 'c')
             ->leftJoin(
                 'c',
@@ -66,7 +67,7 @@ class CategoryListDataViewHelper extends AbstractViewHelper
 
             $countQuery = $connection->createQueryBuilder();
             $countQuery
-                ->count('DISTINCT n.uid')
+                ->selectLiteral('COUNT(DISTINCT n.uid)')
                 ->from('sys_category_record_mm', 'mm')
                 ->join(
                     'mm',
