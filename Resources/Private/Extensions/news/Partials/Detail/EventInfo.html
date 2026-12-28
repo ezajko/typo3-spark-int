@@ -8,14 +8,20 @@
         </h2>
     </div>
     <div class="card-body">
+        <f:variable name="startDate" value="{f:format.date(date: newsItem.datetime, format: 'd.m.Y')}" />
+        <f:variable name="endDate" value="{f:format.date(date: newsItem.eventEnd, format: 'd.m.Y')}" />
+        <f:variable name="startTime" value="{f:format.date(date: newsItem.datetime, format: 'H:i')}" />
+        <f:variable name="endTime" value="{f:format.date(date: newsItem.eventEnd, format: 'H:i')}" />
         <dl class="row g-2 mb-0">
             <dt class="col-4 small text-uppercase text-muted">
                 <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.date" />
             </dt>
             <dd class="col-8 mb-2">
-                <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                {startDate}
                 <f:if condition="{newsItem.eventEnd}">
-                    – <f:format.date format="d.m.Y">{newsItem.eventEnd}</f:format.date>
+                    <f:if condition="{endDate} != {startDate}">
+                        – {endDate}
+                    </f:if>
                 </f:if>
             </dd>
 
@@ -25,9 +31,11 @@
                         <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.time" />
                     </dt>
                     <dd class="col-8 mb-2">
-                        <f:format.date format="H:i">{newsItem.datetime}</f:format.date>
+                        {startTime}
                         <f:if condition="{newsItem.eventEnd}">
-                            – <f:format.date format="H:i">{newsItem.eventEnd}</f:format.date>
+                            <f:if condition="{endTime} != {startTime}">
+                                – {endTime}
+                            </f:if>
                         </f:if>
                     </dd>
                 </f:else>
