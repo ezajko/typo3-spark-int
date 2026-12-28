@@ -31,14 +31,12 @@
             <div class="card-body">
                 <div class="list-group list-group-flush">
                     <f:for each="{categoryItems}" as="category">
-                        <f:if condition="{category.count} > 0">
-                            <f:link.page title="{category.title}" pageUid="{settings.listPid}"
-                                additionalParams="{tx_news_pi1: {overwriteDemand: {categories: category.uid}}}"
-                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 border-0">
-                                <span>{category.title}</span>
-                                <span class="badge bg-primary rounded-pill">{category.count}</span>
-                            </f:link.page>
-                        </f:if>
+                        <f:link.page title="{category.title}" pageUid="{settings.listPid}"
+                            additionalParams="{tx_news_pi1: {overwriteDemand: {categories: category.uid}}}"
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 border-0">
+                            <span>{category.title}</span>
+                            <span class="badge bg-primary rounded-pill">{category.count}</span>
+                        </f:link.page>
                     </f:for>
                 </div>
             </div>
