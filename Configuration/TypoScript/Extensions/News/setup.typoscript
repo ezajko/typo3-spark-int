@@ -9,4 +9,10 @@ plugin.tx_news {
         partialRootPaths.30 = EXT:spark_core/Resources/Private/Partials/ContentElements/
         layoutRootPaths.20 = EXT:spark_int/Resources/Private/Extensions/news/Layouts/
     }
+    settings {
+        displayDummyIfNoMedia = 0
+        detail.showSocialShareButtons = 0
+        list.paginate.insertAbove = 0
+        list.paginate.insertBelow = 1
+    }
 }

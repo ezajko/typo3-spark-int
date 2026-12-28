@@ -1,0 +1,27 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
+<div class="card border-0 shadow-sm mb-4 sticky-lg-top" style="top: 1.5rem;">
+    <div class="card-header bg-primary text-white d-flex align-items-center">
+        <i class="bi bi-newspaper me-2" aria-hidden="true"></i>
+        <h2 class="card-title mb-0 text-white fs-6 fw-bold">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.related_news" />
+        </h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            <f:for each="{newsItem.allRelatedSorted}" as="related">
+                <n:link newsItem="{related}" settings="{settings}" title="{related.title}"
+                    class="list-group-item list-group-item-action py-3">
+                    <span class="d-block fw-semibold mb-1">{related.title}</span>
+                    <small class="text-muted">
+                        <f:format.date format="d.m.Y">{related.datetime}</f:format.date>
+                        <f:if condition="{related.firstCategory}">
+                            · {related.firstCategory.title}
+                        </f:if>
+                    </small>
+                </n:link>
+            </f:for>
+        </div>
+    </div>
+</div>
+</html>

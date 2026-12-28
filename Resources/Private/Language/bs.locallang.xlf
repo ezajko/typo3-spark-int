@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" target-language="bs" datatype="plaintext" original="messages" date="2026-12-28T13:00:00Z" product-name="spark_int">
+		<header/>
+		<body>
+			<trans-unit id="news.categories">
+				<source>Categories</source>
+				<target>Kategorije</target>
+			</trans-unit>
+			<trans-unit id="news.archive">
+				<source>Archive</source>
+				<target>Arhiva</target>
+			</trans-unit>
+			<trans-unit id="news.read_more">
+				<source>Details</source>
+				<target>Detalji</target>
+			</trans-unit>
+			<trans-unit id="news.no_news">
+				<source>No news found.</source>
+				<target>Nema vijesti.</target>
+			</trans-unit>
+			<trans-unit id="news.related_news">
+				<source>Related news</source>
+				<target>Povezane vijesti</target>
+			</trans-unit>
+			<trans-unit id="news.related_documents">
+				<source>Documents</source>
+				<target>Dokumenti</target>
+			</trans-unit>
+			<trans-unit id="news.related_links">
+				<source>Links</source>
+				<target>Linkovi</target>
+			</trans-unit>
+			<trans-unit id="news.share">
+				<source>Share</source>
+				<target>Podijeli</target>
+			</trans-unit>
+			<trans-unit id="news.back">
+				<source>Back to news</source>
+				<target>Nazad na vijesti</target>
+			</trans-unit>
+			<trans-unit id="event.categories">
+				<source>Event categories</source>
+				<target>Kategorije događaja</target>
+			</trans-unit>
+			<trans-unit id="event.calendar">
+				<source>Calendar</source>
+				<target>Kalendar</target>
+			</trans-unit>
+			<trans-unit id="event.information">
+				<source>Event information</source>
+				<target>Informacije o događaju</target>
+			</trans-unit>
+			<trans-unit id="event.date">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="event.time">
+				<source>Time</source>
+				<target>Vrijeme</target>
+			</trans-unit>
+			<trans-unit id="event.all_day">
+				<source>All day</source>
+				<target>Cijeli dan</target>
+			</trans-unit>
+			<trans-unit id="event.location">
+				<source>Location</source>
+				<target>Lokacija</target>
+			</trans-unit>
+			<trans-unit id="event.organizer">
+				<source>Organizer</source>
+				<target>Organizator</target>
+			</trans-unit>
+			<trans-unit id="event.contact">
+				<source>Contact</source>
+				<target>Kontakt</target>
+			</trans-unit>
+			<trans-unit id="event.links">
+				<source>Links</source>
+				<target>Linkovi</target>
+			</trans-unit>
+			<trans-unit id="event.no_events">
+				<source>No events found.</source>
+				<target>Nema događaja.</target>
+			</trans-unit>
+			<trans-unit id="event.back">
+				<source>Back to events</source>
+				<target>Nazad na događaje</target>
+			</trans-unit>
+			<trans-unit id="event.address">
+				<source>Address</source>
+				<target>Adresa</target>
+			</trans-unit>
+			<trans-unit id="event.phone">
+				<source>Phone</source>
+				<target>Telefon</target>
+			</trans-unit>
+			<trans-unit id="event.email">
+				<source>Email</source>
+				<target>Email</target>
+			</trans-unit>
+			<trans-unit id="event.website">
+				<source>Website</source>
+				<target>Web stranica</target>
+			</trans-unit>
+			<trans-unit id="pagination.previous">
+				<source>Previous</source>
+				<target>Prethodna</target>
+			</trans-unit>
+			<trans-unit id="pagination.next">
+				<source>Next</source>
+				<target>Sljedeća</target>
+			</trans-unit>
+			<trans-unit id="pagination.label">
+				<source>Pagination</source>
+				<target>Stranice</target>
+			</trans-unit>
+			<trans-unit id="calendar.mon">
+				<source>Mon</source>
+				<target>Pon</target>
+			</trans-unit>
+			<trans-unit id="calendar.tue">
+				<source>Tue</source>
+				<target>Uto</target>
+			</trans-unit>
+			<trans-unit id="calendar.wed">
+				<source>Wed</source>
+				<target>Sri</target>
+			</trans-unit>
+			<trans-unit id="calendar.thu">
+				<source>Thu</source>
+				<target>Čet</target>
+			</trans-unit>
+			<trans-unit id="calendar.fri">
+				<source>Fri</source>
+				<target>Pet</target>
+			</trans-unit>
+			<trans-unit id="calendar.sat">
+				<source>Sat</source>
+				<target>Sub</target>
+			</trans-unit>
+			<trans-unit id="calendar.sun">
+				<source>Sun</source>
+				<target>Ned</target>
+			</trans-unit>
+			<trans-unit id="month.01">
+				<source>January</source>
+				<target>Januar</target>
+			</trans-unit>
+			<trans-unit id="month.02">
+				<source>February</source>
+				<target>Februar</target>
+			</trans-unit>
+			<trans-unit id="month.03">
+				<source>March</source>
+				<target>Mart</target>
+			</trans-unit>
+			<trans-unit id="month.04">
+				<source>April</source>
+				<target>April</target>
+			</trans-unit>
+			<trans-unit id="month.05">
+				<source>May</source>
+				<target>Maj</target>
+			</trans-unit>
+			<trans-unit id="month.06">
+				<source>June</source>
+				<target>Juni</target>
+			</trans-unit>
+			<trans-unit id="month.07">
+				<source>July</source>
+				<target>Juli</target>
+			</trans-unit>
+			<trans-unit id="month.08">
+				<source>August</source>
+				<target>August</target>
+			</trans-unit>
+			<trans-unit id="month.09">
+				<source>September</source>
+				<target>Septembar</target>
+			</trans-unit>
+			<trans-unit id="month.10">
+				<source>October</source>
+				<target>Oktobar</target>
+			</trans-unit>
+			<trans-unit id="month.11">
+				<source>November</source>
+				<target>Novembar</target>
+			</trans-unit>
+			<trans-unit id="month.12">
+				<source>December</source>
+				<target>Decembar</target>
+			</trans-unit>
+			<trans-unit id="month_short.01">
+				<source>Jan</source>
+				<target>Jan</target>
+			</trans-unit>
+			<trans-unit id="month_short.02">
+				<source>Feb</source>
+				<target>Feb</target>
+			</trans-unit>
+			<trans-unit id="month_short.03">
+				<source>Mar</source>
+				<target>Mar</target>
+			</trans-unit>
+			<trans-unit id="month_short.04">
+				<source>Apr</source>
+				<target>Apr</target>
+			</trans-unit>
+			<trans-unit id="month_short.05">
+				<source>May</source>
+				<target>Maj</target>
+			</trans-unit>
+			<trans-unit id="month_short.06">
+				<source>Jun</source>
+				<target>Jun</target>
+			</trans-unit>
+			<trans-unit id="month_short.07">
+				<source>Jul</source>
+				<target>Jul</target>
+			</trans-unit>
+			<trans-unit id="month_short.08">
+				<source>Aug</source>
+				<target>Aug</target>
+			</trans-unit>
+			<trans-unit id="month_short.09">
+				<source>Sep</source>
+				<target>Sep</target>
+			</trans-unit>
+			<trans-unit id="month_short.10">
+				<source>Oct</source>
+				<target>Okt</target>
+			</trans-unit>
+			<trans-unit id="month_short.11">
+				<source>Nov</source>
+				<target>Nov</target>
+			</trans-unit>
+			<trans-unit id="month_short.12">
+				<source>Dec</source>
+				<target>Dec</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

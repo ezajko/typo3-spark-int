@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" datatype="plaintext" original="messages" date="2026-12-28T13:00:00Z" product-name="spark_int">
+		<header/>
+		<body>
+			<trans-unit id="news.categories">
+				<source>Categories</source>
+			</trans-unit>
+			<trans-unit id="news.archive">
+				<source>Archive</source>
+			</trans-unit>
+			<trans-unit id="news.read_more">
+				<source>Details</source>
+			</trans-unit>
+			<trans-unit id="news.no_news">
+				<source>No news found.</source>
+			</trans-unit>
+			<trans-unit id="news.related_news">
+				<source>Related news</source>
+			</trans-unit>
+			<trans-unit id="news.related_documents">
+				<source>Documents</source>
+			</trans-unit>
+			<trans-unit id="news.related_links">
+				<source>Links</source>
+			</trans-unit>
+			<trans-unit id="news.share">
+				<source>Share</source>
+			</trans-unit>
+			<trans-unit id="news.back">
+				<source>Back to news</source>
+			</trans-unit>
+			<trans-unit id="event.categories">
+				<source>Event categories</source>
+			</trans-unit>
+			<trans-unit id="event.calendar">
+				<source>Calendar</source>
+			</trans-unit>
+			<trans-unit id="event.information">
+				<source>Event information</source>
+			</trans-unit>
+			<trans-unit id="event.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="event.time">
+				<source>Time</source>
+			</trans-unit>
+			<trans-unit id="event.all_day">
+				<source>All day</source>
+			</trans-unit>
+			<trans-unit id="event.location">
+				<source>Location</source>
+			</trans-unit>
+			<trans-unit id="event.organizer">
+				<source>Organizer</source>
+			</trans-unit>
+			<trans-unit id="event.contact">
+				<source>Contact</source>
+			</trans-unit>
+			<trans-unit id="event.links">
+				<source>Links</source>
+			</trans-unit>
+			<trans-unit id="event.no_events">
+				<source>No events found.</source>
+			</trans-unit>
+			<trans-unit id="event.back">
+				<source>Back to events</source>
+			</trans-unit>
+			<trans-unit id="event.address">
+				<source>Address</source>
+			</trans-unit>
+			<trans-unit id="event.phone">
+				<source>Phone</source>
+			</trans-unit>
+			<trans-unit id="event.email">
+				<source>Email</source>
+			</trans-unit>
+			<trans-unit id="event.website">
+				<source>Website</source>
+			</trans-unit>
+			<trans-unit id="pagination.previous">
+				<source>Previous</source>
+			</trans-unit>
+			<trans-unit id="pagination.next">
+				<source>Next</source>
+			</trans-unit>
+			<trans-unit id="pagination.label">
+				<source>Pagination</source>
+			</trans-unit>
+			<trans-unit id="calendar.mon">
+				<source>Mon</source>
+			</trans-unit>
+			<trans-unit id="calendar.tue">
+				<source>Tue</source>
+			</trans-unit>
+			<trans-unit id="calendar.wed">
+				<source>Wed</source>
+			</trans-unit>
+			<trans-unit id="calendar.thu">
+				<source>Thu</source>
+			</trans-unit>
+			<trans-unit id="calendar.fri">
+				<source>Fri</source>
+			</trans-unit>
+			<trans-unit id="calendar.sat">
+				<source>Sat</source>
+			</trans-unit>
+			<trans-unit id="calendar.sun">
+				<source>Sun</source>
+			</trans-unit>
+			<trans-unit id="month.01">
+				<source>January</source>
+			</trans-unit>
+			<trans-unit id="month.02">
+				<source>February</source>
+			</trans-unit>
+			<trans-unit id="month.03">
+				<source>March</source>
+			</trans-unit>
+			<trans-unit id="month.04">
+				<source>April</source>
+			</trans-unit>
+			<trans-unit id="month.05">
+				<source>May</source>
+			</trans-unit>
+			<trans-unit id="month.06">
+				<source>June</source>
+			</trans-unit>
+			<trans-unit id="month.07">
+				<source>July</source>
+			</trans-unit>
+			<trans-unit id="month.08">
+				<source>August</source>
+			</trans-unit>
+			<trans-unit id="month.09">
+				<source>September</source>
+			</trans-unit>
+			<trans-unit id="month.10">
+				<source>October</source>
+			</trans-unit>
+			<trans-unit id="month.11">
+				<source>November</source>
+			</trans-unit>
+			<trans-unit id="month.12">
+				<source>December</source>
+			</trans-unit>
+			<trans-unit id="month_short.01">
+				<source>Jan</source>
+			</trans-unit>
+			<trans-unit id="month_short.02">
+				<source>Feb</source>
+			</trans-unit>
+			<trans-unit id="month_short.03">
+				<source>Mar</source>
+			</trans-unit>
+			<trans-unit id="month_short.04">
+				<source>Apr</source>
+			</trans-unit>
+			<trans-unit id="month_short.05">
+				<source>May</source>
+			</trans-unit>
+			<trans-unit id="month_short.06">
+				<source>Jun</source>
+			</trans-unit>
+			<trans-unit id="month_short.07">
+				<source>Jul</source>
+			</trans-unit>
+			<trans-unit id="month_short.08">
+				<source>Aug</source>
+			</trans-unit>
+			<trans-unit id="month_short.09">
+				<source>Sep</source>
+			</trans-unit>
+			<trans-unit id="month_short.10">
+				<source>Oct</source>
+			</trans-unit>
+			<trans-unit id="month_short.11">
+				<source>Nov</source>
+			</trans-unit>
+			<trans-unit id="month_short.12">
+				<source>Dec</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

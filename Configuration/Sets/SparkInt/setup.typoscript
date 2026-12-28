@@ -3,4 +3,5 @@
  */
 
 @import 'EXT:spark_int/Configuration/TypoScript/Extensions/News/setup.typoscript'
+@import 'EXT:eventnews/Configuration/TypoScript/setup.typoscript'
 @import 'EXT:spark_int/Configuration/TypoScript/Extensions/EventNews/setup.typoscript'

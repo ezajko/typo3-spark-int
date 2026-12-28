@@ -7,5 +7,6 @@ tx_news.templateLayouts {
     14 = Horizontal Cards
     15 = Text Cards (4 Columns)
     16 = Simple List (Title & Date)
+    20 = Event Categories
     100 = Hero Carousel
 }

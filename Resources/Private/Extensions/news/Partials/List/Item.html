@@ -1,70 +1,129 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
     xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
-
 <n:excludeDisplayedNews newsItem="{newsItem}" />
-<f:variable name="_itemClasses">{settings.advanced.listItemClasses}</f:variable>
-<f:if condition="{_itemClasses} == ''">
-    <f:variable name="_itemClasses">list-group-item</f:variable>
+
+<f:variable name="hasMedia" value="0" />
+<f:if condition="{newsItem.mediaPreviews.0}">
+    <f:variable name="hasMedia" value="1" />
+</f:if>
+<f:variable name="isEvent" value="0" />
+<f:if condition="{newsItem.isEvent}">
+    <f:variable name="isEvent" value="1" />
 </f:if>
 
-<li class="{_itemClasses}">
-    <div class="row news-list-item">
-        <div class="col-md-3">
-            <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}">
-                <f:if condition="{newsItem.mediaPreviews}">
-                    <f:then>
-                        <f:render partial="Plugin/RenderMedia" arguments="{
-                            file: newsItem.mediaPreviews.0.originalResource,
-                            data: newsItem,
-                            settings: settings}" />
-                    </f:then>
-                    <f:else>
-                        <f:if condition="{settings.displayDummyIfNoMedia}">
-                            <f:render partial="General/DummyMedia" arguments="{settings: settings}" />
-                        </f:if>
-                    </f:else>
-                </f:if>
-            </n:link>
-        </div>
-
-        <div class="col-md-9 articletype-{newsItem.type}{f:if(condition: newsItem.istopnews, then: ' topnews')}"
-            itemscope="itemscope" itemtype="http://schema.org/Article">
-            <h3 itemprop="headline">
-                <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}"
-                    additionalAttributes="{itemprop:'name'}">
-                    {newsItem.title}
+<article class="card border-0 shadow-sm overflow-hidden news-card"
+    itemscope="itemscope"
+    itemtype="{f:if(condition: '{isEvent} == 1', then: 'http://schema.org/Event', else: 'http://schema.org/Article')}">
+    <div class="row g-0 h-100">
+        <f:if condition="{hasMedia} == 1">
+            <div class="col-md-4 position-relative bg-light">
+                <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}" class="d-block h-100">
+                    <f:media file="{newsItem.mediaPreviews.0}"
+                        class="w-100 h-100 object-fit-cover news-card-image"
+                        alt="{f:if(condition: newsItem.mediaPreviews.0.originalResource.alternative, then: newsItem.mediaPreviews.0.originalResource.alternative, else: newsItem.title)}"
+                        loading="lazy" />
                 </n:link>
-            </h3>
+                <f:if condition="{isEvent} == 1">
+                    <f:variable name="eventMonth" value="{f:format.date(date: newsItem.datetime, format: 'm')}" />
+                    <div class="position-absolute top-0 start-0 bg-primary text-white text-center p-2"
+                        style="width: 64px;" aria-hidden="true">
+                        <span class="d-block fw-bold fs-4 lh-1">
+                            <f:format.date format="d">{newsItem.datetime}</f:format.date>
+                        </span>
+                        <span class="d-block small text-uppercase">
+                            <f:translate
+                                key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:month_short.{eventMonth}" />
+                        </span>
+                    </div>
+                </f:if>
+            </div>
+        </f:if>
 
-            <!-- AdditionalInformation partial usually needs cleanup too, checking it next -->
-            <f:render partial="General/AdditionalInformation" arguments="{settings:settings,newsItem:newsItem}" />
+        <div class="{f:if(condition: '{hasMedia} == 1', then: 'col-md-8', else: 'col-12')}">
+            <div class="card-body d-flex flex-column h-100 p-3 p-md-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2 text-muted small">
+                    <f:if condition="{newsItem.firstCategory}">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {newsItem.firstCategory.title}
+                        </span>
+                    </f:if>
 
-            <f:comment>teaser</f:comment>
-            <div class="lead" itemprop="description">
-                <n:removeMediaTags>
+                    <span>
+                        <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                        <time datetime="{f:format.date(date: newsItem.datetime, format: 'Y-m-d')}"
+                            itemprop="{f:if(condition: '{isEvent} == 1', then: 'startDate', else: 'datePublished')}">
+                            <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                        </time>
+                    </span>
+
+                    <f:if condition="{isEvent} == 1">
+                        <f:if condition="{newsItem.fullDay}">
+                            <f:then>
+                                <span>
+                                    <span class="visually-hidden">
+                                        <f:translate
+                                            key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.time" />:
+                                    </span>
+                                    <f:translate
+                                        key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.all_day" />
+                                </span>
+                            </f:then>
+                            <f:else>
+                                <span>
+                                    <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                                    <f:format.date format="H:i">{newsItem.datetime}</f:format.date>
+                                    <f:if condition="{newsItem.eventEnd}">
+                                        – <f:format.date format="H:i">{newsItem.eventEnd}</f:format.date>
+                                    </f:if>
+                                </span>
+                            </f:else>
+                        </f:if>
+                    </f:if>
+                </div>
+
+                <h2 class="h4 card-title mb-2">
+                    <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}"
+                        class="text-decoration-none text-body" additionalAttributes="{itemprop: 'url'}">
+                        {newsItem.title}
+                    </n:link>
+                </h2>
+
+                <f:if condition="{isEvent} == 1">
+                    <f:if condition="{newsItem.location.title} || {newsItem.locationSimple}">
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+                            <f:if condition="{newsItem.location.title}">
+                                <f:then>{newsItem.location.title}</f:then>
+                                <f:else>{newsItem.locationSimple}</f:else>
+                            </f:if>
+                        </p>
+                    </f:if>
+                </f:if>
+
+                <div class="text-muted mb-3 flex-grow-1" itemprop="description">
                     <f:if condition="{newsItem.teaser}">
                         <f:then>
-                            {newsItem.teaser -> f:format.crop(maxCharacters: '{settings.cropMaxCharacters}',
-                            respectWordBoundaries:'1') -> f:format.html()}
+                            <f:format.crop maxCharacters="220" respectWordBoundaries="1">
+                                <f:format.stripTags>{newsItem.teaser}</f:format.stripTags>
+                            </f:format.crop>
                         </f:then>
                         <f:else>
-                            {newsItem.bodytext -> f:format.crop(maxCharacters: '{settings.cropMaxCharacters}',
-                            respectWordBoundaries:'1') -> f:format.html()}
+                            <f:format.crop maxCharacters="220" respectWordBoundaries="1">
+                                <f:format.stripTags>{newsItem.bodytext}</f:format.stripTags>
+                            </f:format.crop>
                         </f:else>
                     </f:if>
-                </n:removeMediaTags>
+                </div>
+
+                <div>
+                    <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}"
+                        class="btn btn-sm btn-link text-decoration-none p-0 fw-bold">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.read_more" />
+                        <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </n:link>
+                </div>
             </div>
-
-            <f:variable name="_buttonClasses">{settings.advanced.defaultButtonClasses}</f:variable>
-            <f:if condition="{_buttonClasses} == ''">
-                <f:variable name="_buttonClasses">btn btn-primary btn-read-more</f:variable>
-            </f:if>
-
-            <n:link newsItem="{newsItem}" settings="{settings}" class="{_buttonClasses}" title="{newsItem.title}">
-                <f:translate key="more-link" />
-            </n:link>
         </div>
     </div>
-</li>
-
+</article>
 </html>

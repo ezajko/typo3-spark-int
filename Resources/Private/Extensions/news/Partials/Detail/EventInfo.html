@@ -1,0 +1,129 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-primary text-white d-flex align-items-center">
+        <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+        <h2 class="card-title mb-0 text-white fs-6 fw-bold">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.information" />
+        </h2>
+    </div>
+    <div class="card-body">
+        <dl class="row g-2 mb-0">
+            <dt class="col-4 small text-uppercase text-muted">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.date" />
+            </dt>
+            <dd class="col-8 mb-2">
+                <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                <f:if condition="{newsItem.eventEnd}">
+                    – <f:format.date format="d.m.Y">{newsItem.eventEnd}</f:format.date>
+                </f:if>
+            </dd>
+
+            <f:if condition="{newsItem.fullDay}">
+                <f:else>
+                    <dt class="col-4 small text-uppercase text-muted">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.time" />
+                    </dt>
+                    <dd class="col-8 mb-2">
+                        <f:format.date format="H:i">{newsItem.datetime}</f:format.date>
+                        <f:if condition="{newsItem.eventEnd}">
+                            – <f:format.date format="H:i">{newsItem.eventEnd}</f:format.date>
+                        </f:if>
+                    </dd>
+                </f:else>
+            </f:if>
+
+            <f:if condition="{newsItem.location.title} || {newsItem.locationSimple}">
+                <dt class="col-4 small text-uppercase text-muted">
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.location" />
+                </dt>
+                <dd class="col-8 mb-2">
+                    <f:if condition="{newsItem.location.title}">
+                        <f:then>
+                            <span class="d-block fw-semibold">{newsItem.location.title}</span>
+                            <f:if condition="{newsItem.location.address}">
+                                <span class="d-block small text-muted">
+                                    {newsItem.location.address}<f:if condition="{newsItem.location.city}">, {newsItem.location.city}</f:if>
+                                </span>
+                            </f:if>
+                            <f:if condition="{newsItem.location.phone}">
+                                <span class="d-block small">
+                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                                    <a href="tel:{newsItem.location.phone}" class="text-decoration-none">{newsItem.location.phone}</a>
+                                </span>
+                            </f:if>
+                            <f:if condition="{newsItem.location.email}">
+                                <span class="d-block small">
+                                    <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+                                    <a href="mailto:{newsItem.location.email}" class="text-decoration-none">{newsItem.location.email}</a>
+                                </span>
+                            </f:if>
+                            <f:if condition="{newsItem.location.link}">
+                                <span class="d-block small">
+                                    <a href="{newsItem.location.link}" target="_blank" rel="noopener noreferrer"
+                                        class="text-decoration-none">
+                                        <i class="bi bi-globe me-1" aria-hidden="true"></i>
+                                        <f:translate
+                                            key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.website" />
+                                    </a>
+                                </span>
+                            </f:if>
+                        </f:then>
+                        <f:else>
+                            <span>{newsItem.locationSimple}</span>
+                        </f:else>
+                    </f:if>
+                </dd>
+            </f:if>
+
+            <f:if condition="{newsItem.organizer.title} || {newsItem.organizerSimple}">
+                <dt class="col-4 small text-uppercase text-muted">
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.organizer" />
+                </dt>
+                <dd class="col-8 mb-2">
+                    <f:if condition="{newsItem.organizer.title}">
+                        <f:then>
+                            <span class="d-block fw-semibold">{newsItem.organizer.title}</span>
+                            <f:if condition="{newsItem.organizer.description}">
+                                <span class="d-block small text-muted">{newsItem.organizer.description -> f:format.stripTags()}</span>
+                            </f:if>
+                            <f:if condition="{newsItem.organizer.link}">
+                                <a href="{newsItem.organizer.link}" target="_blank" rel="noopener noreferrer"
+                                    class="small text-decoration-none">
+                                    <f:translate
+                                        key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.website" />
+                                </a>
+                            </f:if>
+                        </f:then>
+                        <f:else>
+                            <span>{newsItem.organizerSimple}</span>
+                        </f:else>
+                    </f:if>
+                </dd>
+            </f:if>
+        </dl>
+    </div>
+</div>
+
+<f:if condition="{newsItem.relatedLinks}">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-link-45deg me-2" aria-hidden="true"></i>
+            <h2 class="card-title mb-0 text-white fs-6 fw-bold">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.links" />
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="d-grid gap-2">
+                <f:for each="{newsItem.relatedLinks}" as="relatedLink" iteration="linkIterator">
+                    <a href="{relatedLink.uri}"
+                        class="btn {f:if(condition: linkIterator.isFirst, then: 'btn-primary', else: 'btn-outline-secondary')}"
+                        target="_blank" rel="noopener noreferrer">
+                        {f:if(condition: relatedLink.title, then: relatedLink.title, else: relatedLink.uri)}
+                    </a>
+                </f:for>
+            </div>
+        </div>
+    </div>
+</f:if>
+</html>

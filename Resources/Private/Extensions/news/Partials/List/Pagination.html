@@ -1,0 +1,85 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:if condition="{pagination.allPageNumbers -> f:count()} > 1">
+    <nav class="site-pagination mt-4" aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.label')}">
+        <ul class="pagination justify-content-center">
+            <f:if condition="{pagination.previousPageNumber} && {pagination.previousPageNumber} >= {pagination.firstPageNumber}">
+                <f:then>
+                    <li class="page-item">
+                        <a href="{f:uri.action(action: actionName, arguments: {currentPage: pagination.previousPageNumber}, addQueryString: 'untrusted')}"
+                            class="page-link"
+                            title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.previous')}">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="visually-hidden">
+                                <f:translate
+                                    key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.previous" />
+                            </span>
+                        </a>
+                    </li>
+                </f:then>
+                <f:else>
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-disabled="true">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="visually-hidden">
+                                <f:translate
+                                    key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.previous" />
+                            </span>
+                        </span>
+                    </li>
+                </f:else>
+            </f:if>
+
+            <f:if condition="{pagination.hasLessPages}">
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            </f:if>
+
+            <f:for each="{pagination.allPageNumbers}" as="page">
+                <f:if condition="{page} == {paginator.currentPageNumber}">
+                    <f:then>
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">{page}</span>
+                        </li>
+                    </f:then>
+                    <f:else>
+                        <li class="page-item">
+                            <a href="{f:uri.action(action: actionName, arguments: {currentPage: page}, addQueryString: 'untrusted')}"
+                                class="page-link">{page}</a>
+                        </li>
+                    </f:else>
+                </f:if>
+            </f:for>
+
+            <f:if condition="{pagination.hasMorePages}">
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            </f:if>
+
+            <f:if condition="{pagination.nextPageNumber} && {pagination.nextPageNumber} <= {pagination.lastPageNumber}">
+                <f:then>
+                    <li class="page-item">
+                        <a href="{f:uri.action(action: actionName, arguments: {currentPage: pagination.nextPageNumber}, addQueryString: 'untrusted')}"
+                            class="page-link"
+                            title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.next')}">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            <span class="visually-hidden">
+                                <f:translate
+                                    key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.next" />
+                            </span>
+                        </a>
+                    </li>
+                </f:then>
+                <f:else>
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-disabled="true">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            <span class="visually-hidden">
+                                <f:translate
+                                    key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.next" />
+                            </span>
+                        </span>
+                    </li>
+                </f:else>
+            </f:if>
+        </ul>
+    </nav>
+</f:if>
+</html>

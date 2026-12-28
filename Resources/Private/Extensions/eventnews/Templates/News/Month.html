@@ -1,200 +1,109 @@
-{namespace events=GeorgRinger\Eventnews\ViewHelpers}
-{namespace n=GeorgRinger\News\ViewHelpers}
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+    xmlns:events="http://typo3.org/ns/GeorgRinger/Eventnews/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="General" />
 
 <f:section name="content">
-	<div class="row">
-		<div class="col-md-2">
-			<h3>
-				<f:translate key="filter" extensionName="eventnews" />
-			</h3>
-			<f:form method="post" action="month" object="{search}" name="search" arguments="{overwriteDemand:overwriteDemand}">
-				<input type="hidden" name="id" value="{currentPageId}" />
+    <f:variable name="currentMonthKey" value="{f:format.date(date: currentMonthData.date, format: 'm')}" />
 
-				<h4>
-					<f:translate key="organizers" extensionName="eventnews" />
-				</h4>
-				<ul style="list-style: none">
-					<events:filter.organizer organizers="{allOrganizers}" news="{news}" as="filteredOrganizers">
-						<f:for each="{filteredOrganizers}" as="organizer">
-							<li>
-								<label>
-									<f:form.checkbox property="organizers.{organizer.uid}" value="{organizer.uid}" />
-									{organizer.title} </label>
-							</li>
-						</f:for>
-					</events:filter.organizer>
-				</ul>
-				<h4>
-					<f:translate key="locations" extensionName="eventnews" />
-				</h4>
-				<ul style="list-style: none">
-					<events:filter.location locations="{allLocations}" news="{news}" as="filteredEvents">
-						<f:for each="{filteredEvents}" as="location">
-							<li>
-								<label>
-									<f:form.checkbox property="locations.{location.uid}" value="{location.uid}" />
-									{location.title} </label>
-							</li>
-						</f:for>
-					</events:filter.location>
-				</ul>
-				<h4>
-					<f:translate key="categories" extensionName="eventnews" />
-				</h4>
-				<ul style="list-style: none">
-					<f:for each="{allCategories}" as="category">
-						<li>
-							<label>
-								<f:form.checkbox property="categories.{category.uid}" value="{category.uid}" />
-								{category.title} </label>
-						</li>
-					</f:for>
-				</ul>
-                <h4>
-                    <f:translate key="tags"/>
-                </h4>
-                <ul style="list-style: none">
-                    <f:for each="{allTags}" as="tag">
-                        <li>
-                            <label>
-                                <f:form.checkbox property="tags.{tag.uid}" value="{tag.uid}" />
-                                {tag.title} </label>
-                        </li>
-                    </f:for>
-                </ul>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+            <h2 class="card-title mb-0 text-white fs-6 fw-bold">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:event.calendar" />
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <f:link.action controller="News" action="month"
+                    arguments="{overwriteDemand: {month: previousMonthData.month, year: previousMonthData.year}}"
+                    pageUid="{currentPageId}" rel="nofollow" class="btn btn-sm btn-outline-secondary"
+                    title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.previous')}">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </f:link.action>
+                <span class="fw-bold text-center">
+                    <f:translate
+                        key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:month.{currentMonthKey}" />
+                    {currentMonthData.year}
+                </span>
+                <f:link.action controller="News" action="month"
+                    arguments="{overwriteDemand: {month: nextMonthData.month, year: nextMonthData.year}}"
+                    pageUid="{currentPageId}" rel="nofollow" class="btn btn-sm btn-outline-secondary"
+                    title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.next')}">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </f:link.action>
+            </div>
 
-				<div class="form-group">
-					<label for="searchDateFrom">
-						<f:translate key="searchDateFrom" extensionName="eventnews" />
-					</label>
-					<f:form.textfield property="searchDateFrom" id="searchDateFrom" type="date" />
-				</div>
-				<div class="form-group">
-					<label for="searchDateTo">
-						<f:translate key="searchDateTo" extensionName="eventnews" />
-					</label>
-					<f:form.textfield property="searchDateTo" id="searchDateTo" type="date" />
-				</div>
-
-				<f:form.submit value="{f:translate(key:'filter_submit',extensionName:'eventnews')}" class="btn btn-default" />
-			</f:form>
-
-		</div>
-		<div class="col-md-7">
-			<h2>
-				<f:translate key="calendar" extensionName="eventnews" />
-			</h2>
-			<events:calendar newsList="{newsWithNoDaySupport}" demand="{demand}" firstDayOfWeek="1">
-				<table class="table">
-					<tr class="title">
-						<th colspan="7">
-							<ul class="pager">
-								<li class="previous">
-									<f:link.action controller="News" action="month" arguments="{overwriteDemand:{month:previousMonthData.month,year:previousMonthData.year}}" pageUid="{currentPageId}" rel="nofollow">
-										&larr; {f:format.date(date:previousMonthData.date,format:'%B %Y')}
-									</f:link.action>
-								</li>
-								<li>{f:format.date(date:currentMonthData.date,format:'%B %Y')}</li>
-								<li class="next">
-									<f:link.action controller="News" action="month" arguments="{overwriteDemand:{month:nextMonthData.month,year:nextMonthData.year}}" pageUid="{currentPageId}" rel="nofollow">
-										{f:format.date(date:nextMonthData.date,format:'%B %Y')} &rarr;
-									</f:link.action>
-								</li>
-							</ul>
-						</th>
-					</tr>
-					<tr class="days">
-						<f:for each="{weeks.0}" as="day">
-							<th>
-								{f:format.date(date: day.ts, format: '%a')}
-							</th>
-						</f:for>
-					</tr>
-					<f:for each="{weeks}" as="week">
-						<tr>
-							<f:for each="{week}" as="day">
-								<f:render section="calday" arguments="{day:day, settings:settings}" />
-							</f:for>
-						</tr>
-					</f:for>
-				</table>
-			</events:calendar>
-		</div>
-		<div class="col-md-3">
-			<h2>
-				<f:translate key="list" extensionName="eventnews" />
-			</h2>
-			<div class="row">
-				<f:for each="{news}" as="n">
-					<f:if condition="{overwriteDemand.day}">
-						<f:then>
-                            <f:if condition="{events:dayCompare(newsItem:n,demand:demand)}">
-                                <f:render section="listItem" arguments="{_all}" />
-							</f:if>
-						</f:then>
-						<f:else>
-							<f:render section="listItem" arguments="{_all}" />
-						</f:else>
-					</f:if>
-
-				</f:for>
-			</div>
-		</div>
-	</div>
+            <table class="table table-sm table-borderless text-center align-middle mb-0 calendar-widget-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.mon" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.tue" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.wed" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.thu" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.fri" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.sat" />
+                        </th>
+                        <th scope="col" class="small text-muted fw-normal">
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:calendar.sun" />
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <events:calendar newsList="{newsWithNoDaySupport}" demand="{demand}" firstDayOfWeek="1">
+                        <f:for each="{weeks}" as="week">
+                            <tr>
+                                <f:for each="{week}" as="day">
+                                    <td class="p-1">
+                                        <f:if condition="{day.curmonth}">
+                                            <f:then>
+                                                <f:if condition="{day.news}">
+                                                    <f:then>
+                                                        <f:for each="{day.news}" as="newsItem" iteration="eventIteration">
+                                                            <f:if condition="{eventIteration.isFirst}">
+                                                                <n:link newsItem="{newsItem}" settings="{settings}"
+                                                                    title="{newsItem.title}"
+                                                                    class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold text-decoration-none {f:if(condition: day.curday, then: 'bg-primary text-white', else: 'bg-primary-subtle text-primary')}"
+                                                                    style="width: 2rem; height: 2rem;">
+                                                                    {day.day}
+                                                                </n:link>
+                                                            </f:if>
+                                                        </f:for>
+                                                    </f:then>
+                                                    <f:else>
+                                                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle {f:if(condition: day.curday, then: 'bg-primary text-white fw-bold', else: 'text-body')}"
+                                                            style="width: 2rem; height: 2rem;">
+                                                            {day.day}
+                                                        </span>
+                                                    </f:else>
+                                                </f:if>
+                                            </f:then>
+                                            <f:else>
+                                                <span class="d-inline-flex align-items-center justify-content-center text-muted opacity-50"
+                                                    style="width: 2rem; height: 2rem;">
+                                                    {day.day}
+                                                </span>
+                                            </f:else>
+                                        </f:if>
+                                    </td>
+                                </f:for>
+                            </tr>
+                        </f:for>
+                    </events:calendar>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </f:section>
-
-<f:section name="listItem">
-	<div class="col-md-12" style="border: 1px solid #ccc;">
-		<strong>
-			<n:link newsItem="{n}" settings="{settings}">{n.title}</n:link>
-			| {f:format.date(date:n.datetime,format:'%d.%m')}</strong>
-		<ul>
-			<f:if condition="{n.organizer}">
-				<li><strong>
-					<f:translate key="organizer" extensionName="eventnews" />
-				</strong>: {n.organizer.title}
-					<small>(uid: {n.organizer.uid})</small>
-				</li>
-			</f:if>
-			<f:if condition="{n.location}">
-				<li><strong>
-					<f:translate key="location" extensionName="eventnews" />
-				</strong>: {n.location.title}
-					<small>(uid: {n.location.uid})</small>
-				</li>
-			</f:if>
-			<f:if condition="{n.eventEnd}">
-				<li>
-					<strong>
-						<f:translate key="event_end" extensionName="eventnews" />
-					</strong>: {f:format.date(date:n.eventEnd,format:'%d.%m.%Y')}
-				</li>
-			</f:if>
-		</ul>
-	</div>
-</f:section>
-
-<f:section name="calday">
-	<td class="day{f:format.date(date: day.ts, format: 'N')} {f:if(condition: day.curmonth, then: 'curmonth', else: 'othermonth')}{f:if(condition: day.news, then: ' hasevents')}{f:if(condition: day.curday, then: ' today')}">
-		<f:if condition="{day.dayBelongsToCurrentMonth}">
-			<f:if condition="{day.news}">
-				<f:then>
-					<strong>
-						<f:link.action action="month" addQueryString="1" arguments="{overwriteDemand:{year:day.year,month:day.month,day:day.day}}">{day.day}</f:link.action>
-					</strong>
-
-					<f:for each="{day.news}" as="newsItem">
-						<div style="border: 1px solid #ccc;margin:2px;padding:2px">
-							{newsItem.title}
-						</div>
-					</f:for>
-
-				</f:then>
-				<f:else>
-					{day.day}
-				</f:else>
-			</f:if>
-		</f:if>
-	</td>
-</f:section>
+</html>

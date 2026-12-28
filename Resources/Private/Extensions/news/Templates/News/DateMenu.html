@@ -1,0 +1,43 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="General" />
+
+<f:section name="content">
+    <f:if condition="{data.single}">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex align-items-center">
+                <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+                <h2 class="card-title mb-0 text-white fs-6 fw-bold">
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.archive" />
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <f:variable name="monthsShown" value="0" />
+                    <f:for each="{data.single}" key="year" as="months" iteration="yearIteration">
+                        <f:if condition="{monthsShown} < 12">
+                            <div class="small text-uppercase text-muted fw-bold mt-2 mb-1">{year}</div>
+                            <f:for each="{months}" key="month" as="count">
+                                <f:if condition="{monthsShown} < 12">
+                                    <f:if condition="{count} > 0">
+                                        <f:link.action action="list" pageUid="{listPid}"
+                                            arguments="{overwriteDemand: {year: year, month: month}}"
+                                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 border-0{f:if(condition: '{year} == {overwriteDemand.year} && {month} == {overwriteDemand.month}', then: ' active')}">
+                                            <span>
+                                                <f:translate
+                                                    key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:month.{month}" />
+                                                {year}
+                                            </span>
+                                            <span class="badge bg-light text-dark border">{count}</span>
+                                        </f:link.action>
+                                        <f:variable name="monthsShown" value="{monthsShown + 1}" />
+                                    </f:if>
+                                </f:if>
+                            </f:for>
+                        </f:if>
+                    </f:for>
+                </div>
+            </div>
+        </div>
+    </f:if>
+</f:section>
+</html>
