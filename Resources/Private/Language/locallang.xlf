@@ -30,6 +30,21 @@
 			<trans-unit id="news.back">
 				<source>Back to news</source>
 			</trans-unit>
+			<trans-unit id="news.list.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="news.list.type">
+				<source>Type</source>
+			</trans-unit>
+			<trans-unit id="news.list.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="news.list.actions">
+				<source>Actions</source>
+			</trans-unit>
+			<trans-unit id="news.download">
+				<source>Download</source>
+			</trans-unit>
 			<trans-unit id="event.categories">
 				<source>Event categories</source>
 			</trans-unit>

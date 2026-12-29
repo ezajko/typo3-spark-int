@@ -1,0 +1,149 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment><!--
+    Documents List View for News
+    Spark Design System table layout (desktop) and stacked rows (mobile).
+
+    Author: Ernedin Zajko <ezajko@root.ba>
+--></f:comment>
+
+<div class="spark-dms-list spark-dms-list--default">
+    <f:if condition="{newsItems}">
+        <f:then>
+            <!-- Mobile stacked rows -->
+            <div class="d-md-none">
+                <f:for each="{newsItems}" as="newsItem">
+                    <div class="py-3 border-bottom">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div style="min-width: 0;">
+                                <n:link newsItem="{newsItem}" settings="{settings}"
+                                    class="text-decoration-none fw-bold text-body d-block mb-1 text-break"
+                                    title="{newsItem.title}">
+                                    <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
+                                    {newsItem.title}
+                                </n:link>
+                                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                    <f:if condition="{newsItem.relatedFiles}">
+                                        <f:for each="{newsItem.relatedFiles}" as="relatedFile" iteration="fileIterator">
+                                            <f:if condition="{fileIterator.isFirst}">
+                                                <span class="badge bg-body-tertiary text-body border text-uppercase">
+                                                    {relatedFile.originalResource.extension}
+                                                </span>
+                                            </f:if>
+                                        </f:for>
+                                    </f:if>
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                                        <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                                    </span>
+                                </div>
+                            </div>
+                            <f:if condition="{newsItem.relatedFiles}">
+                                <f:then>
+                                    <div class="d-flex flex-wrap gap-1 justify-content-end flex-shrink-0">
+                                        <f:for each="{newsItem.relatedFiles}" as="relatedFile">
+                                            <a href="{relatedFile.originalResource.publicUrl -> f:format.htmlspecialchars()}"
+                                                target="_blank" rel="noopener noreferrer"
+                                                class="btn btn-sm btn-outline-primary"
+                                                title="{f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}"
+                                                aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.download')}: {f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}">
+                                                <i class="bi bi-download" aria-hidden="true"></i>
+                                            </a>
+                                        </f:for>
+                                    </div>
+                                </f:then>
+                                <f:else>
+                                    <n:link newsItem="{newsItem}" settings="{settings}"
+                                        class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                                        title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.read_more')}">
+                                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    </n:link>
+                                </f:else>
+                            </f:if>
+                        </div>
+                    </div>
+                </f:for>
+            </div>
+
+            <!-- Desktop table -->
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 50%;">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.list.title" />
+                            </th>
+                            <th scope="col">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.list.type" />
+                            </th>
+                            <th scope="col">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.list.date" />
+                            </th>
+                            <th scope="col" class="text-end">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.list.actions" />
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{newsItems}" as="newsItem">
+                            <tr>
+                                <td>
+                                    <n:link newsItem="{newsItem}" settings="{settings}"
+                                        class="text-decoration-none fw-bold text-body d-block mb-1"
+                                        title="{newsItem.title}">
+                                        <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
+                                        {newsItem.title}
+                                    </n:link>
+                                </td>
+                                <td>
+                                    <f:if condition="{newsItem.relatedFiles}">
+                                        <f:for each="{newsItem.relatedFiles}" as="relatedFile" iteration="fileIterator">
+                                            <f:if condition="{fileIterator.isFirst}">
+                                                <span class="badge bg-body-tertiary text-body border text-uppercase">
+                                                    {relatedFile.originalResource.extension}
+                                                </span>
+                                            </f:if>
+                                        </f:for>
+                                    </f:if>
+                                </td>
+                                <td>
+                                    <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                                </td>
+                                <td class="text-end">
+                                    <f:if condition="{newsItem.relatedFiles}">
+                                        <f:then>
+                                            <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                                <f:for each="{newsItem.relatedFiles}" as="relatedFile">
+                                                    <a href="{relatedFile.originalResource.publicUrl -> f:format.htmlspecialchars()}"
+                                                        target="_blank" rel="noopener noreferrer"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        title="{f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}"
+                                                        aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.download')}: {f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}">
+                                                        <i class="bi bi-download" aria-hidden="true"></i>
+                                                    </a>
+                                                </f:for>
+                                            </div>
+                                        </f:then>
+                                        <f:else>
+                                            <n:link newsItem="{newsItem}" settings="{settings}"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                title="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.read_more')}">
+                                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                            </n:link>
+                                        </f:else>
+                                    </f:if>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+        </f:then>
+        <f:else>
+            <div class="alert alert-info">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.no_news" />
+            </div>
+        </f:else>
+    </f:if>
+</div>
+</html>

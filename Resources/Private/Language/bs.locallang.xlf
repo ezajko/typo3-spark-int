@@ -39,6 +39,26 @@
 				<source>Back to news</source>
 				<target>Nazad na vijesti</target>
 			</trans-unit>
+			<trans-unit id="news.list.title">
+				<source>Title</source>
+				<target>Naslov</target>
+			</trans-unit>
+			<trans-unit id="news.list.type">
+				<source>Type</source>
+				<target>Tip</target>
+			</trans-unit>
+			<trans-unit id="news.list.date">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="news.list.actions">
+				<source>Actions</source>
+				<target>Akcije</target>
+			</trans-unit>
+			<trans-unit id="news.download">
+				<source>Download</source>
+				<target>Preuzmi</target>
+			</trans-unit>
 			<trans-unit id="event.categories">
 				<source>Event categories</source>
 				<target>Kategorije događaja</target>

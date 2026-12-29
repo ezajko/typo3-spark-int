@@ -56,6 +56,11 @@
 </f:section>
 
 <f:section name="ItemList">
+    <f:if condition="{settings.templateLayout} == 200">
+        <f:then>
+            <f:render partial="List/DmsList" arguments="{newsItems: newsItems, settings: settings}" />
+        </f:then>
+        <f:else>
     <f:if condition="{settings.templateLayout} >= 11 && {settings.templateLayout} <= 16">
         <f:then>
             <f:variable name="_partialName"
@@ -138,6 +143,8 @@
                         arguments="{newsItem: newsItem, settings: settings, iterator: iterator}" />
                 </f:for>
             </div>
+        </f:else>
+    </f:if>
         </f:else>
     </f:if>
 </f:section>
