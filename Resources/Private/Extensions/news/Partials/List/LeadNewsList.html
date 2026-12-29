@@ -1,0 +1,107 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment><!--
+    Lead news story with compact list of remaining items.
+    Opt-in layout: templateLayout = 210.
+--></f:comment>
+
+<f:if condition="{newsItems}">
+    <f:then>
+        <div class="spark-news-lead">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <f:for each="{newsItems}" as="newsItem" iteration="itemIterator">
+                        <f:if condition="{itemIterator.isFirst}">
+                            <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
+                            <article class="spark-news-lead-feature{catClass}">
+                                <f:if condition="{newsItem.mediaPreviews.0}">
+                                    <f:then>
+                                        <f:media file="{newsItem.mediaPreviews.0}"
+                                            class="spark-news-lead-image"
+                                            alt="{f:if(condition: newsItem.mediaPreviews.0.originalResource.alternative, then: newsItem.mediaPreviews.0.originalResource.alternative, else: newsItem.title)}"
+                                            loading="lazy" />
+                                    </f:then>
+                                    <f:else>
+                                        <div class="spark-news-lead-image spark-news-lead-placeholder" aria-hidden="true">
+                                            <i class="bi bi-newspaper"></i>
+                                        </div>
+                                    </f:else>
+                                </f:if>
+                                <div class="spark-news-lead-body">
+                                    <div class="spark-news-lead-meta">
+                                        <f:if condition="{newsItem.firstCategory}">
+                                            <span class="spark-badge">{newsItem.firstCategory.title}</span>
+                                        </f:if>
+                                        <span>
+                                            <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                                            <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                                        </span>
+                                    </div>
+                                    <h3>
+                                        <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}">
+                                            {newsItem.title}
+                                        </n:link>
+                                    </h3>
+                                    <f:if condition="{newsItem.teaser}">
+                                        <f:then>
+                                            <p>
+                                                <f:format.crop maxCharacters="220" respectWordBoundaries="1">
+                                                    <f:format.stripTags>{newsItem.teaser}</f:format.stripTags>
+                                                </f:format.crop>
+                                            </p>
+                                        </f:then>
+                                        <f:else>
+                                            <p>
+                                                <f:format.crop maxCharacters="220" respectWordBoundaries="1">
+                                                    <f:format.stripTags>{newsItem.bodytext}</f:format.stripTags>
+                                                </f:format.crop>
+                                            </p>
+                                        </f:else>
+                                    </f:if>
+                                    <n:link newsItem="{newsItem}" settings="{settings}" class="spark-link-more">
+                                        <f:translate
+                                            key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.read_more" />
+                                        <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                    </n:link>
+                                </div>
+                            </article>
+                        </f:if>
+                    </f:for>
+                </div>
+                <div class="col-lg-5">
+                    <div class="spark-news-lead-list">
+                        <f:for each="{newsItems}" as="newsItem" iteration="itemIterator">
+                            <f:if condition="{itemIterator.isFirst}">
+                                <f:else>
+                                    <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
+                                    <div class="spark-news-lead-item{catClass}">
+                                        <div class="spark-news-lead-meta">
+                                            <f:if condition="{newsItem.firstCategory}">
+                                                <span class="spark-badge">{newsItem.firstCategory.title}</span>
+                                            </f:if>
+                                            <span>
+                                                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                                                <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                                            </span>
+                                        </div>
+                                        <h4>
+                                            <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}">
+                                                {newsItem.title}
+                                            </n:link>
+                                        </h4>
+                                    </div>
+                                </f:else>
+                            </f:if>
+                        </f:for>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </f:then>
+    <f:else>
+        <div class="alert alert-info">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.no_news" />
+        </div>
+    </f:else>
+</f:if>
+</html>

@@ -10,4 +10,5 @@ tx_news.templateLayouts {
     20 = Event Categories
     100 = Hero Carousel
     200 = Documents List
+    210 = Lead Story + Compact List
 }
