@@ -1,5 +1,6 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
-    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
+    xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+    xmlns:spark="http://typo3.org/ns/RootBa/SparkInt/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:comment><!--
     Documents List View for News
     Spark Design System table layout (desktop) and stacked rows (mobile).
@@ -42,8 +43,7 @@
                                 <f:then>
                                     <div class="d-flex flex-wrap gap-1 justify-content-end flex-shrink-0">
                                         <f:for each="{newsItem.relatedFiles}" as="relatedFile">
-                                            <a href="{relatedFile.originalResource.publicUrl -> f:format.htmlspecialchars()}"
-                                                target="_blank" rel="noopener noreferrer"
+                                            <a href="{spark:fileDownloadUrl(file: relatedFile.originalResource)}"
                                                 class="btn btn-sm btn-outline-primary"
                                                 title="{f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}"
                                                 aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.download')}: {f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}">
@@ -114,8 +114,7 @@
                                         <f:then>
                                             <div class="d-flex flex-wrap gap-1 justify-content-end">
                                                 <f:for each="{newsItem.relatedFiles}" as="relatedFile">
-                                                    <a href="{relatedFile.originalResource.publicUrl -> f:format.htmlspecialchars()}"
-                                                        target="_blank" rel="noopener noreferrer"
+                                                    <a href="{spark:fileDownloadUrl(file: relatedFile.originalResource)}"
                                                         class="btn btn-sm btn-outline-primary"
                                                         title="{f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}"
                                                         aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.download')}: {f:if(condition: relatedFile.originalResource.title, then: relatedFile.originalResource.title, else: relatedFile.originalResource.name)}">
