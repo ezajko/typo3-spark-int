@@ -33,11 +33,6 @@
                         <div class="row justify-content-center">
                             <div class="col-lg-10">
                                 <h1 class="hero-title text-white">{newsItem.title}</h1>
-                                <f:if condition="{newsItem.teaser}">
-                                    <div class="hero-subtitle text-white-50">
-                                        <f:format.html>{newsItem.teaser}</f:format.html>
-                                    </div>
-                                </f:if>
                                 <div class="hero-cta">
                                     <n:link newsItem="{newsItem}" settings="{settings}"
                                         class="btn btn-light btn-lg rounded-0 text-uppercase fw-bold px-4 py-3">
