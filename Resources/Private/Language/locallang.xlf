@@ -180,6 +180,9 @@
 			<trans-unit id="month_short.12">
 				<source>Dec</source>
 			</trans-unit>
+			<trans-unit id="hero.slide">
+				<source>Slide</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

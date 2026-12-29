@@ -16,7 +16,7 @@
     itemtype="{f:if(condition: '{isEvent} == 1', then: 'http://schema.org/Event', else: 'http://schema.org/Article')}">
     <div class="row g-0 h-100">
         <f:if condition="{hasMedia} == 1">
-            <div class="col-md-4 position-relative bg-light">
+            <div class="col-md-4 position-relative bg-body-tertiary">
                 <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}" class="d-block h-100">
                     <f:media file="{newsItem.mediaPreviews.0}"
                         class="w-100 h-100 object-fit-cover news-card-image"

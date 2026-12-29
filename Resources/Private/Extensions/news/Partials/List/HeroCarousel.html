@@ -1,7 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
     xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
 
-<div id="heroCarousel-{contentObjectData.uid}" class="carousel slide carousel-md hero-carousel" data-bs-ride="carousel">
+<div id="heroCarousel-{contentObjectData.uid}" class="carousel slide hero-carousel" data-bs-ride="carousel">
 
     <!-- Indicators -->
     <div class="carousel-indicators">
@@ -9,7 +9,7 @@
             <button type="button" data-bs-target="#heroCarousel-{contentObjectData.uid}"
                 data-bs-slide-to="{iterator.index}" class="{f:if(condition: iterator.isFirst, then: 'active')}"
                 aria-current="{f:if(condition: iterator.isFirst, then: 'true', else: 'false')}"
-                aria-label="Slide {iterator.cycle}"></button>
+                aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:hero.slide')} {iterator.cycle}"></button>
         </f:for>
     </div>
 
@@ -17,7 +17,7 @@
         <f:for each="{newsItems}" as="newsItem" iteration="iterator">
             <div class="carousel-item {f:if(condition: iterator.isFirst, then: 'active')}">
                 <!-- Hero Section Wrapper -->
-                <f:variable name="heroBgImage">https://placehold.co/1920x800/222/FFF?text=ETF+Spark</f:variable>
+                <f:variable name="heroBgImage" value="" />
                 <f:if condition="{newsItem.mediaPreviews}">
                     <f:then>
                         <f:variable name="heroBgImage">
@@ -26,19 +26,19 @@
                     </f:then>
                 </f:if>
 
-                <div class="hero hero-md h-100" style="background-image: url('{heroBgImage}');">
+                <div class="hero hero-md" style="background-image: url('{heroBgImage}');">
                     <div class="hero-overlay"></div>
 
                     <div class="hero-content container">
                         <div class="row justify-content-center">
                             <div class="col-lg-10">
-                                <h1 class="ez-hero__title text-white">{newsItem.title}</h1>
+                                <h1 class="hero-title text-white">{newsItem.title}</h1>
                                 <f:if condition="{newsItem.teaser}">
-                                    <div class="ez-hero__subtitle text-white-50">
+                                    <div class="hero-subtitle text-white-50">
                                         <f:format.html>{newsItem.teaser}</f:format.html>
                                     </div>
                                 </f:if>
-                                <div class="ez-hero__cta">
+                                <div class="hero-cta">
                                     <n:link newsItem="{newsItem}" settings="{settings}"
                                         class="btn btn-light btn-lg rounded-0 text-uppercase fw-bold px-4 py-3">
                                         <i class="bi bi-book me-2"></i>
@@ -57,91 +57,13 @@
     <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel-{contentObjectData.uid}"
         data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
+        <span class="visually-hidden"><f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.previous" /></span>
     </button>
     <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel-{contentObjectData.uid}"
         data-bs-slide="next">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
+        <span class="visually-hidden"><f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.next" /></span>
     </button>
 </div>
-
-<style>
-    /* Hero Base Styles (Ported from Hero.astro) */
-    .hero {
-        position: relative;
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        display: flex;
-        align-items: center;
-        min-height: 400px;
-        /* Fallback */
-    }
-
-    .hero-md {
-        height: 600px;
-        /* medium height */
-    }
-
-    .hero-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 100%);
-        z-index: 1;
-    }
-
-    .hero-content {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-    }
-
-    /* Content Typography (Ported from Usage) */
-    .ez-hero__title {
-        font-size: 3.5rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-    }
-
-    .ez-hero__subtitle {
-        font-size: 1.25rem;
-        margin-bottom: 2rem;
-    }
-
-    .ez-hero__cta {
-        margin-top: 1.5rem;
-    }
-
-    /* Carousel Indicators Customization (Ported from HeroCarousel.astro) */
-    .hero-carousel .carousel-indicators {
-        bottom: 2rem;
-        margin-bottom: 0;
-        z-index: 20;
-    }
-
-    .hero-carousel .carousel-indicators button {
-        width: 12px;
-        height: 12px;
-        margin: 0 6px;
-        background-color: #fff;
-        opacity: 0.6;
-        border: 1px solid rgba(0, 0, 0, 0.3);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-        transition: all 0.3s ease;
-        border-radius: 0;
-        /* Squares */
-    }
-
-    .hero-carousel .carousel-indicators button.active {
-        opacity: 1;
-        background-color: #fff;
-        border-color: rgba(0, 0, 0, 0.5);
-        transform: scale(1.2);
-    }
-</style>
 
 </html>

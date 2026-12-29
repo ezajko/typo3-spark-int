@@ -239,6 +239,10 @@
 				<source>Dec</source>
 				<target>Dec</target>
 			</trans-unit>
+			<trans-unit id="hero.slide">
+				<source>Slide</source>
+				<target>Slajd</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
