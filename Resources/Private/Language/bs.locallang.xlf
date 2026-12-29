@@ -59,6 +59,30 @@
 				<source>Download</source>
 				<target>Preuzmi</target>
 			</trans-unit>
+			<trans-unit id="news.lead_controls">
+				<source>News slider controls</source>
+				<target>Kontrole prikaza vijesti</target>
+			</trans-unit>
+			<trans-unit id="news.lead_prev">
+				<source>Previous news</source>
+				<target>Prethodna vijest</target>
+			</trans-unit>
+			<trans-unit id="news.lead_next">
+				<source>Next news</source>
+				<target>Sljedeća vijest</target>
+			</trans-unit>
+			<trans-unit id="news.lead_show">
+				<source>Show news</source>
+				<target>Prikaži vijest</target>
+			</trans-unit>
+			<trans-unit id="news.lead_pause">
+				<source>Pause automatic slideshow</source>
+				<target>Zaustavi automatsko mijenjanje</target>
+			</trans-unit>
+			<trans-unit id="news.lead_play">
+				<source>Start automatic slideshow</source>
+				<target>Pokreni automatsko mijenjanje</target>
+			</trans-unit>
 			<trans-unit id="event.categories">
 				<source>Event categories</source>
 				<target>Kategorije događaja</target>

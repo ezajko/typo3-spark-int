@@ -3,17 +3,20 @@
 <f:comment><!--
     Lead news story with compact list of remaining items.
     Opt-in layout: templateLayout = 210.
+    With JavaScript the lead story rotates through all items and syncs with the list.
 --></f:comment>
 
 <f:if condition="{newsItems}">
     <f:then>
-        <div class="spark-news-lead">
+        <div class="spark-news-lead" data-spark-news-interval="7000">
             <div class="row g-4">
                 <div class="col-lg-7">
-                    <f:for each="{newsItems}" as="newsItem" iteration="itemIterator">
-                        <f:if condition="{itemIterator.isFirst}">
+                    <div class="spark-news-lead-slides">
+                        <f:for each="{newsItems}" as="newsItem" iteration="itemIterator">
                             <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
-                            <article class="spark-news-lead-feature{catClass}">
+                            <article
+                                class="spark-news-lead-slide spark-news-lead-feature{catClass}{f:if(condition: itemIterator.isFirst, then: ' is-active')}"
+                                data-spark-news-index="{itemIterator.index}">
                                 <f:if condition="{newsItem.mediaPreviews.0}">
                                     <f:then>
                                         <f:media file="{newsItem.mediaPreviews.0}"
@@ -65,33 +68,60 @@
                                     </n:link>
                                 </div>
                             </article>
-                        </f:if>
-                    </f:for>
+                        </f:for>
+                    </div>
+
+                    <div class="spark-news-lead-controls" role="group"
+                        aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_controls')}">
+                        <button type="button" class="spark-news-lead-control" data-spark-news-prev
+                            aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_prev')}">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <div class="spark-news-lead-dots">
+                            <f:for each="{newsItems}" as="newsItem" iteration="dotIterator">
+                                <button type="button"
+                                    class="spark-news-lead-dot{f:if(condition: dotIterator.isFirst, then: ' is-active')}"
+                                    data-spark-news-dot="{dotIterator.index}"
+                                    aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_show')} {dotIterator.iteration}"
+                                    aria-current="{f:if(condition: dotIterator.isFirst, then: 'true', else: 'false')}"></button>
+                            </f:for>
+                        </div>
+                        <button type="button" class="spark-news-lead-control" data-spark-news-next
+                            aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_next')}">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="spark-news-lead-control spark-news-lead-toggle" data-spark-news-toggle
+                            data-label-pause="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_pause')}"
+                            data-label-play="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_play')}"
+                            aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.lead_pause')}"
+                            aria-pressed="false">
+                            <i class="bi bi-pause-fill" data-spark-news-icon-pause aria-hidden="true"></i>
+                            <i class="bi bi-play-fill d-none" data-spark-news-icon-play aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="col-lg-5">
                     <div class="spark-news-lead-list">
                         <f:for each="{newsItems}" as="newsItem" iteration="itemIterator">
-                            <f:if condition="{itemIterator.isFirst}">
-                                <f:else>
-                                    <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
-                                    <div class="spark-news-lead-item{catClass}">
-                                        <div class="spark-news-lead-meta">
-                                            <f:if condition="{newsItem.firstCategory}">
-                                                <span class="spark-badge">{newsItem.firstCategory.title}</span>
-                                            </f:if>
-                                            <span>
-                                                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                                                <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
-                                            </span>
-                                        </div>
-                                        <h4>
-                                            <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}">
-                                                {newsItem.title}
-                                            </n:link>
-                                        </h4>
-                                    </div>
-                                </f:else>
-                            </f:if>
+                            <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
+                            <div
+                                class="spark-news-lead-item{catClass}{f:if(condition: itemIterator.isFirst, then: ' spark-news-lead-item--current')}"
+                                data-spark-news-index="{itemIterator.index}">
+                                <div class="spark-news-lead-meta">
+                                    <f:if condition="{newsItem.firstCategory}">
+                                        <span class="spark-badge">{newsItem.firstCategory.title}</span>
+                                    </f:if>
+                                    <span>
+                                        <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                                        <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                                    </span>
+                                </div>
+                                <h4>
+                                    <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}">
+                                        {newsItem.title}
+                                    </n:link>
+                                </h4>
+                            </div>
                         </f:for>
                     </div>
                 </div>

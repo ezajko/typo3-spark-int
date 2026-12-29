@@ -45,6 +45,24 @@
 			<trans-unit id="news.download">
 				<source>Download</source>
 			</trans-unit>
+			<trans-unit id="news.lead_controls">
+				<source>News slider controls</source>
+			</trans-unit>
+			<trans-unit id="news.lead_prev">
+				<source>Previous news</source>
+			</trans-unit>
+			<trans-unit id="news.lead_next">
+				<source>Next news</source>
+			</trans-unit>
+			<trans-unit id="news.lead_show">
+				<source>Show news</source>
+			</trans-unit>
+			<trans-unit id="news.lead_pause">
+				<source>Pause automatic slideshow</source>
+			</trans-unit>
+			<trans-unit id="news.lead_play">
+				<source>Start automatic slideshow</source>
+			</trans-unit>
 			<trans-unit id="event.categories">
 				<source>Event categories</source>
 			</trans-unit>
