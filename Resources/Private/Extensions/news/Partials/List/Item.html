@@ -3,7 +3,7 @@
 <n:excludeDisplayedNews newsItem="{newsItem}" />
 
 <f:variable name="hasMedia" value="0" />
-<f:if condition="{newsItem.mediaPreviews.0}">
+<f:if condition="{newsItem.mediaPreviews.0} || {newsItem.firstCategory.firstImage}">
     <f:variable name="hasMedia" value="1" />
 </f:if>
 <f:variable name="isEvent" value="0" />
@@ -18,10 +18,19 @@
         <f:if condition="{hasMedia} == 1">
             <div class="col-md-4 position-relative bg-body-tertiary">
                 <n:link newsItem="{newsItem}" settings="{settings}" title="{newsItem.title}" class="d-block h-100">
-                    <f:media file="{newsItem.mediaPreviews.0}"
-                        class="w-100 h-100 object-fit-cover news-card-image"
-                        alt="{f:if(condition: newsItem.mediaPreviews.0.originalResource.alternative, then: newsItem.mediaPreviews.0.originalResource.alternative, else: newsItem.title)}"
-                        loading="lazy" />
+                    <f:if condition="{newsItem.mediaPreviews.0}">
+                        <f:then>
+                            <f:media file="{newsItem.mediaPreviews.0}"
+                                class="w-100 h-100 object-fit-cover news-card-image"
+                                alt="{f:if(condition: newsItem.mediaPreviews.0.originalResource.alternative, then: newsItem.mediaPreviews.0.originalResource.alternative, else: newsItem.title)}"
+                                loading="lazy" />
+                        </f:then>
+                        <f:else>
+                            <img src="{newsItem.firstCategory.firstImage.originalResource.publicUrl}"
+                                class="w-100 h-100 object-fit-cover news-card-image"
+                                alt="{newsItem.title}" loading="lazy" />
+                        </f:else>
+                    </f:if>
                 </n:link>
                 <f:if condition="{isEvent} == 1">
                     <f:variable name="eventMonth" value="{f:format.date(date: newsItem.datetime, format: 'm')}" />

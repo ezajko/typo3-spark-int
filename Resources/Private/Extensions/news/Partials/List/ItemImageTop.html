@@ -18,8 +18,16 @@
                         settings: settings}" />
                 </f:then>
                 <f:else>
-                    <f:if condition="{settings.displayDummyIfNoMedia}">
-                        <f:render partial="General/DummyMedia" arguments="{settings: settings}" />
+                    <f:if condition="{newsItem.firstCategory.firstImage}">
+                        <f:then>
+                            <img src="{newsItem.firstCategory.firstImage.originalResource.publicUrl}"
+                                alt="{newsItem.title}" class="img-fluid w-100 object-fit-cover" loading="lazy" />
+                        </f:then>
+                        <f:else>
+                            <f:if condition="{settings.displayDummyIfNoMedia}">
+                                <f:render partial="General/DummyMedia" arguments="{settings: settings}" />
+                            </f:if>
+                        </f:else>
                     </f:if>
                 </f:else>
             </f:if>

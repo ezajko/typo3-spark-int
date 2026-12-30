@@ -25,9 +25,18 @@
                                             loading="lazy" />
                                     </f:then>
                                     <f:else>
-                                        <div class="spark-news-lead-image spark-news-lead-placeholder" aria-hidden="true">
-                                            <i class="bi bi-newspaper"></i>
-                                        </div>
+                                        <f:if condition="{newsItem.firstCategory.firstImage}">
+                                            <f:then>
+                                                <img src="{newsItem.firstCategory.firstImage.originalResource.publicUrl}"
+                                                    class="spark-news-lead-image" alt="{newsItem.title}"
+                                                    loading="lazy" />
+                                            </f:then>
+                                            <f:else>
+                                                <div class="spark-news-lead-image spark-news-lead-placeholder" aria-hidden="true">
+                                                    <i class="bi bi-newspaper"></i>
+                                                </div>
+                                            </f:else>
+                                        </f:if>
                                     </f:else>
                                 </f:if>
                                 <div class="spark-news-lead-body">

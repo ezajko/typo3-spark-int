@@ -24,6 +24,11 @@
                             <f:uri.image image="{newsItem.mediaPreviews.0}" />
                         </f:variable>
                     </f:then>
+                    <f:else>
+                        <f:if condition="{newsItem.firstCategory.firstImage}">
+                            <f:variable name="heroBgImage">{newsItem.firstCategory.firstImage.originalResource.publicUrl}</f:variable>
+                        </f:if>
+                    </f:else>
                 </f:if>
 
                 <div class="hero hero-md" style="background-image: url('{heroBgImage}');">

@@ -18,9 +18,18 @@
                                 class="img-fluid h-100 w-100 object-fit-cover" />
                         </f:then>
                         <f:else>
-                            <f:if condition="{settings.displayDummyIfNoMedia}">
-                                <f:image src="{settings.list.media.dummyImage}" title="" alt=""
-                                    class="img-fluid h-100 w-100 object-fit-cover" />
+                            <f:if condition="{newsItem.firstCategory.firstImage}">
+                                <f:then>
+                                    <img src="{newsItem.firstCategory.firstImage.originalResource.publicUrl}"
+                                        alt="{newsItem.title}" class="img-fluid h-100 w-100 object-fit-cover"
+                                        loading="lazy" />
+                                </f:then>
+                                <f:else>
+                                    <f:if condition="{settings.displayDummyIfNoMedia}">
+                                        <f:image src="{settings.list.media.dummyImage}" title="" alt=""
+                                            class="img-fluid h-100 w-100 object-fit-cover" />
+                                    </f:if>
+                                </f:else>
                             </f:if>
                         </f:else>
                     </f:if>
