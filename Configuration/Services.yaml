@@ -1,3 +1,5 @@
+# Dependency Injection Services Configuration
+# Author: Ernedin Zajko <ezajko@root.ba>
 services:
   _defaults:
     autowire: true
@@ -5,3 +7,7 @@ services:
     public: false
 
   RootBa\SparkInt\EventListener\EnableCrawlerIndexingEventListener: ~
+
+  RootBa\SparkInt\Controller\Backend\:
+    resource: '../Classes/Controller/Backend'
+    public: true

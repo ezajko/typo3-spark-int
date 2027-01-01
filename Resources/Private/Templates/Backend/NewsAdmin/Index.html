@@ -1,0 +1,421 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true">
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="mb-0">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:module.title" default="Novosti i događaji" />
+        </h1>
+        <span class="text-body-secondary small">
+            {totalItems} zapisa
+            <f:if condition="{totalItems} > 0">
+                (prikaz {rangeStart}–{rangeEnd})
+            </f:if>
+        </span>
+    </div>
+
+    <f:flashMessages />
+
+    <f:comment><!-- Quick Create Templates --></f:comment>
+    <div class="card mb-3">
+        <div class="card-body py-2 px-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small fw-semibold text-body-secondary me-1">
+                    <core:icon identifier="actions-add" size="small" />
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.heading" default="Brzi unos (šabloni):" />
+                </span>
+                <f:for each="{templates}" as="tpl">
+                    <a href="{tpl.url}" class="btn btn-sm btn-default d-inline-flex align-items-center gap-1"
+                        style="border-left: 3px solid {tpl.accent};">
+                        <core:icon identifier="{tpl.icon}" size="small" />
+                        <span>{tpl.label}</span>
+                    </a>
+                </f:for>
+            </div>
+        </div>
+    </div>
+
+    <f:comment><!-- Health / Quick Filter Chips --></f:comment>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <f:link.action action="index" arguments="{filter: {}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'\' && !{hasActiveFilter}', then: 'btn-primary', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.all" default="Sve" />
+            <span class="badge bg-body-secondary text-body ms-1">{stats.total}</span>
+        </f:link.action>
+        <f:link.action action="index" arguments="{filter: {quick: 'hidden'}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'hidden\'', then: 'btn-warning', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.hidden" default="Skriveno" />
+            <span class="badge bg-body-secondary text-body ms-1">{stats.hidden}</span>
+        </f:link.action>
+        <f:link.action action="index" arguments="{filter: {quick: 'top'}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'top\'', then: 'btn-primary', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.top" default="Top news" />
+            <span class="badge bg-body-secondary text-body ms-1">{stats.top}</span>
+        </f:link.action>
+        <f:link.action action="index" arguments="{filter: {quick: 'upcomingEvents'}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'upcomingEvents\'', then: 'btn-info', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.upcoming_events" default="Nadolazeći događaji" />
+            <span class="badge bg-body-secondary text-body ms-1">{stats.upcomingEvents}</span>
+        </f:link.action>
+        <f:link.action action="index" arguments="{filter: {quick: 'noCategory'}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'noCategory\'', then: 'btn-danger', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.no_category" default="Bez kategorije" />
+            <span class="badge bg-body-secondary text-body ms-1">{stats.noCategory}</span>
+        </f:link.action>
+        <f:link.action action="index" arguments="{filter: {quick: 'noFiles'}}"
+            class="btn btn-sm {f:if(condition: '{filter.quick} == \'noFiles\'', then: 'btn-secondary', else: 'btn-default')}">
+            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:chip.no_files" default="Bez priloga" />
+        </f:link.action>
+    </div>
+
+    <f:comment><!-- Search & Multi-Filter Form --></f:comment>
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <f:form action="index" method="post" noCacheHash="true" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-search">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.search" default="Pretraga" />
+                    </label>
+                    <input type="search" id="news-filter-search" name="filter[search]" value="{filter.search}"
+                        placeholder="Naslov, tekst ili UID…" class="form-control form-control-sm" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-category">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.category" default="Kategorija" />
+                    </label>
+                    <select id="news-filter-category" name="filter[category]" class="form-select form-select-sm">
+                        <option value="">Sve kategorije</option>
+                        <f:for each="{categories}" as="cat">
+                            <f:if condition="{filter.category} == {cat.uid}">
+                                <f:then><option value="{cat.uid}" selected="selected">{cat.label}</option></f:then>
+                                <f:else><option value="{cat.uid}">{cat.label}</option></f:else>
+                            </f:if>
+                        </f:for>
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-type">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.type" default="Tip" />
+                    </label>
+                    <select id="news-filter-type" name="filter[type]" class="form-select form-select-sm">
+                        <option value="">Sve</option>
+                        <f:if condition="{filter.type} == 'news'">
+                            <f:then><option value="news" selected="selected">Vijest</option></f:then>
+                            <f:else><option value="news">Vijest</option></f:else>
+                        </f:if>
+                        <f:if condition="{filter.type} == 'event'">
+                            <f:then><option value="event" selected="selected">Događaj</option></f:then>
+                            <f:else><option value="event">Događaj</option></f:else>
+                        </f:if>
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-status">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.status" default="Status" />
+                    </label>
+                    <select id="news-filter-status" name="filter[status]" class="form-select form-select-sm">
+                        <option value="">Sve</option>
+                        <f:if condition="{filter.status} == 'active'">
+                            <f:then><option value="active" selected="selected">Objavljeno</option></f:then>
+                            <f:else><option value="active">Objavljeno</option></f:else>
+                        </f:if>
+                        <f:if condition="{filter.status} == 'hidden'">
+                            <f:then><option value="hidden" selected="selected">Skriveno</option></f:then>
+                            <f:else><option value="hidden">Skriveno</option></f:else>
+                        </f:if>
+                        <f:if condition="{filter.status} == 'top'">
+                            <f:then><option value="top" selected="selected">Top</option></f:then>
+                            <f:else><option value="top">Top</option></f:else>
+                        </f:if>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-folder">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.folder" default="Folder" />
+                    </label>
+                    <select id="news-filter-folder" name="filter[storagePid]" class="form-select form-select-sm">
+                        <option value="">Svi folderi</option>
+                        <f:for each="{storageFolders}" as="folder">
+                            <f:if condition="{filter.storagePid} == {folder.uid}">
+                                <f:then><option value="{folder.uid}" selected="selected">{folder.title} ({folder.cnt})</option></f:then>
+                                <f:else><option value="{folder.uid}">{folder.title} ({folder.cnt})</option></f:else>
+                            </f:if>
+                        </f:for>
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-from">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.date_from" default="Od" />
+                    </label>
+                    <input type="date" id="news-filter-from" name="filter[dateFrom]" value="{filter.dateFrom}"
+                        class="form-control form-control-sm" />
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label form-label-sm mb-1" for="news-filter-to">
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:filter.date_to" default="Do" />
+                    </label>
+                    <input type="date" id="news-filter-to" name="filter[dateTo]" value="{filter.dateTo}"
+                        class="form-control form-control-sm" />
+                </div>
+
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1" title="Filtriraj">
+                        <core:icon identifier="actions-search" size="small" />
+                    </button>
+                    <f:if condition="{hasActiveFilter}">
+                        <f:link.action action="index" class="btn btn-default btn-sm" title="Poništi filtere">
+                            <core:icon identifier="actions-close" size="small" />
+                        </f:link.action>
+                    </f:if>
+                </div>
+            </f:form>
+        </div>
+    </div>
+
+    <f:comment><!-- News Table --></f:comment>
+    <f:if condition="{items}">
+        <f:then>
+            <div class="table-fit">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 65px;">
+                                <f:variable name="dirUid">{f:if(condition: '{sort} == \'uid\'', then: nextDirection, else: 'desc')}</f:variable>
+                                <f:link.action action="index" arguments="{filter: filterArgs, sort: 'uid', direction: dirUid}"
+                                    class="text-decoration-none text-reset">
+                                    ID
+                                    <f:if condition="{sort} == 'uid'">
+                                        <core:icon identifier="{f:if(condition: '{direction} == \'asc\'', then: 'actions-sort-amount-up', else: 'actions-sort-amount-down')}" size="small" />
+                                    </f:if>
+                                </f:link.action>
+                            </th>
+                            <th>
+                                <f:variable name="dirTitle">{f:if(condition: '{sort} == \'title\'', then: nextDirection, else: 'asc')}</f:variable>
+                                <f:link.action action="index" arguments="{filter: filterArgs, sort: 'title', direction: dirTitle}"
+                                    class="text-decoration-none text-reset">
+                                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.title" default="Naslov" />
+                                    <f:if condition="{sort} == 'title'">
+                                        <core:icon identifier="{f:if(condition: '{direction} == \'asc\'', then: 'actions-sort-amount-up', else: 'actions-sort-amount-down')}" size="small" />
+                                    </f:if>
+                                </f:link.action>
+                            </th>
+                            <th style="width: 220px;">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.categories" default="Kategorije" />
+                            </th>
+                            <th style="width: 135px;">
+                                <f:variable name="dirDate">{f:if(condition: '{sort} == \'datetime\'', then: nextDirection, else: 'desc')}</f:variable>
+                                <f:link.action action="index" arguments="{filter: filterArgs, sort: 'datetime', direction: dirDate}"
+                                    class="text-decoration-none text-reset">
+                                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.date" default="Datum" />
+                                    <f:if condition="{sort} == 'datetime'">
+                                        <core:icon identifier="{f:if(condition: '{direction} == \'asc\'', then: 'actions-sort-amount-up', else: 'actions-sort-amount-down')}" size="small" />
+                                    </f:if>
+                                </f:link.action>
+                            </th>
+                            <th style="width: 85px;" class="text-center">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.files" default="Prilozi" />
+                            </th>
+                            <th style="width: 90px;" class="text-center">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.status" default="Status" />
+                            </th>
+                            <th style="width: 170px;" class="text-end">
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:col.actions" default="Akcije" />
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{items}" as="item">
+                            <tr class="{f:if(condition: item.hidden, then: 'opacity-75')}">
+                                <td class="text-body-secondary small font-monospace">{item.uid}</td>
+                                <td>
+                                    <div class="d-flex align-items-start gap-2">
+                                        <f:if condition="{item.isEvent}">
+                                            <f:then>
+                                                <span title="Događaj" class="flex-shrink-0">
+                                                    <core:icon identifier="actions-calendar" size="small" />
+                                                </span>
+                                            </f:then>
+                                            <f:else>
+                                                <span title="Vijest" class="flex-shrink-0">
+                                                    <core:icon identifier="content-news" size="small" />
+                                                </span>
+                                            </f:else>
+                                        </f:if>
+                                        <div>
+                                            <a href="{item.editUrl}" class="fw-semibold text-decoration-none">
+                                                {item.title}
+                                            </a>
+                                            <div class="small text-body-secondary">
+                                                {item.folderTitle}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <f:if condition="{item.categories}">
+                                        <f:then>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <f:for each="{item.categories}" as="cat">
+                                                    <span class="badge" style="background-color: {cat.bg}; color: {cat.ink}; font-weight: 600;">
+                                                        {cat.title}
+                                                    </span>
+                                                </f:for>
+                                            </div>
+                                        </f:then>
+                                        <f:else>
+                                            <span class="badge bg-danger-subtle text-danger">bez kategorije</span>
+                                        </f:else>
+                                    </f:if>
+                                </td>
+                                <td class="small text-nowrap">
+                                    <f:format.date format="d.m.Y H:i">@{item.datetime}</f:format.date>
+                                </td>
+                                <td class="text-center">
+                                    <f:if condition="{item.fileCount} > 0">
+                                        <span class="badge bg-body-secondary text-body" title="{item.fileTooltip}">
+                                            <core:icon identifier="actions-file" size="small" /> {item.fileCount}
+                                        </span>
+                                    </f:if>
+                                    <f:if condition="{item.mediaCount} > 0">
+                                        <span class="badge bg-info-subtle text-info ms-1" title="Mediji/slike: {item.mediaCount}">
+                                            <core:icon identifier="content-image" size="small" />
+                                        </span>
+                                    </f:if>
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <a href="{item.toggleHiddenUrl}" class="btn btn-sm btn-default"
+                                        title="{f:if(condition: item.hidden, then: 'Objavi', else: 'Sakrij')}">
+                                        <f:if condition="{item.hidden}">
+                                            <f:then>
+                                                <core:icon identifier="actions-edit-unhide" size="small" />
+                                            </f:then>
+                                            <f:else>
+                                                <core:icon identifier="actions-edit-hide" size="small" />
+                                            </f:else>
+                                        </f:if>
+                                    </a>
+                                    <a href="{item.toggleTopUrl}" class="btn btn-sm {f:if(condition: item.isTopNews, then: 'btn-warning', else: 'btn-default')}"
+                                        title="{f:if(condition: item.isTopNews, then: 'Ukloni Top news', else: 'Označi kao Top news')}">
+                                        <core:icon identifier="actions-star" size="small" />
+                                    </a>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{item.editUrl}" class="btn btn-default" title="Uredi">
+                                            <core:icon identifier="actions-open" size="small" />
+                                        </a>
+                                        <a href="{item.duplicateUrl}" class="btn btn-default" title="Dupliraj kao skriveni draft">
+                                            <core:icon identifier="actions-edit-copy" size="small" />
+                                        </a>
+                                        <f:if condition="{item.previewUrl}">
+                                            <a href="{item.previewUrl}" target="_blank" rel="noopener noreferrer"
+                                                class="btn btn-default" title="Otvori na sajtu">
+                                                <core:icon identifier="actions-view" size="small" />
+                                            </a>
+                                        </f:if>
+                                        <a href="{item.deleteUrl}" class="btn btn-default t3js-modal-trigger"
+                                            data-severity="warning"
+                                            data-title="Potvrda brisanja"
+                                            data-bs-content="Obrisati zapis '{item.title}'?"
+                                            data-button-close-text="Odustani"
+                                            title="Obriši">
+                                            <core:icon identifier="actions-edit-delete" size="small" />
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+
+            <f:comment><!-- Numbered Pagination --></f:comment>
+            <f:if condition="{totalPages} > 1">
+                <nav aria-label="Stranice" class="mt-3">
+                    <ul class="pagination pagination-sm justify-content-center flex-wrap">
+                        <f:if condition="{pagination.prevPage}">
+                            <f:then>
+                                <li class="page-item">
+                                    <f:link.action action="index"
+                                        arguments="{filter: filterArgs, sort: sort, direction: direction, page: pagination.prevPage}"
+                                        class="page-link">&laquo;</f:link.action>
+                                </li>
+                            </f:then>
+                            <f:else>
+                                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                            </f:else>
+                        </f:if>
+
+                        <f:if condition="{pagination.showFirst}">
+                            <li class="page-item">
+                                <f:link.action action="index"
+                                    arguments="{filter: filterArgs, sort: sort, direction: direction, page: pagination.firstPage}"
+                                    class="page-link">{pagination.firstPage}</f:link.action>
+                            </li>
+                        </f:if>
+                        <f:if condition="{pagination.showStartEllipsis}">
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        </f:if>
+
+                        <f:for each="{pagination.pages}" as="p">
+                            <f:if condition="{p} == {currentPage}">
+                                <f:then>
+                                    <li class="page-item active"><span class="page-link">{p}</span></li>
+                                </f:then>
+                                <f:else>
+                                    <li class="page-item">
+                                        <f:link.action action="index"
+                                            arguments="{filter: filterArgs, sort: sort, direction: direction, page: p}"
+                                            class="page-link">{p}</f:link.action>
+                                    </li>
+                                </f:else>
+                            </f:if>
+                        </f:for>
+
+                        <f:if condition="{pagination.showEndEllipsis}">
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        </f:if>
+                        <f:if condition="{pagination.showLast}">
+                            <li class="page-item">
+                                <f:link.action action="index"
+                                    arguments="{filter: filterArgs, sort: sort, direction: direction, page: pagination.lastPage}"
+                                    class="page-link">{pagination.lastPage}</f:link.action>
+                            </li>
+                        </f:if>
+
+                        <f:if condition="{pagination.nextPage}">
+                            <f:then>
+                                <li class="page-item">
+                                    <f:link.action action="index"
+                                        arguments="{filter: filterArgs, sort: sort, direction: direction, page: pagination.nextPage}"
+                                        class="page-link">&raquo;</f:link.action>
+                                </li>
+                            </f:then>
+                            <f:else>
+                                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                            </f:else>
+                        </f:if>
+                    </ul>
+                </nav>
+            </f:if>
+        </f:then>
+        <f:else>
+            <div class="callout callout-info">
+                <div class="callout-content">
+                    <div class="callout-title">Nema pronađenih zapisa</div>
+                    <div class="callout-body">Pokušajte promijeniti pretragu ili poništiti filtere.</div>
+                </div>
+            </div>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" target-language="bs" datatype="plaintext" original="messages" date="2027-01-01T22:30:00Z" product-name="spark_int">
+		<header/>
+		<body>
+			<trans-unit id="mlang_tabs_tab">
+				<source>News</source>
+				<target>Vijesti</target>
+			</trans-unit>
+			<trans-unit id="mlang_labels_tabdescr">
+				<source>Manage news and events with templates, search, and filters.</source>
+				<target>Upravljanje vijestima i događajima uz šablone, pretragu i filtere.</target>
+			</trans-unit>
+			<trans-unit id="mlang_labels_tablabel">
+				<source>News &amp; Events</source>
+				<target>Novosti i događaji</target>
+			</trans-unit>
+			<trans-unit id="module.title">
+				<source>News &amp; Events</source>
+				<target>Novosti i događaji</target>
+			</trans-unit>
+			<trans-unit id="templates.heading">
+				<source>Quick create (templates):</source>
+				<target>Brzi unos (šabloni):</target>
+			</trans-unit>
+			<trans-unit id="chip.all">
+				<source>All</source>
+				<target>Sve</target>
+			</trans-unit>
+			<trans-unit id="chip.hidden">
+				<source>Hidden</source>
+				<target>Skriveno</target>
+			</trans-unit>
+			<trans-unit id="chip.top">
+				<source>Top news</source>
+				<target>Top news</target>
+			</trans-unit>
+			<trans-unit id="chip.upcoming_events">
+				<source>Upcoming events</source>
+				<target>Nadolazeći događaji</target>
+			</trans-unit>
+			<trans-unit id="chip.no_category">
+				<source>No category</source>
+				<target>Bez kategorije</target>
+			</trans-unit>
+			<trans-unit id="chip.no_files">
+				<source>No files</source>
+				<target>Bez priloga</target>
+			</trans-unit>
+			<trans-unit id="filter.search">
+				<source>Search</source>
+				<target>Pretraga</target>
+			</trans-unit>
+			<trans-unit id="filter.category">
+				<source>Category</source>
+				<target>Kategorija</target>
+			</trans-unit>
+			<trans-unit id="filter.type">
+				<source>Type</source>
+				<target>Tip</target>
+			</trans-unit>
+			<trans-unit id="filter.status">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="filter.folder">
+				<source>Folder</source>
+				<target>Folder</target>
+			</trans-unit>
+			<trans-unit id="filter.date_from">
+				<source>From</source>
+				<target>Od</target>
+			</trans-unit>
+			<trans-unit id="filter.date_to">
+				<source>To</source>
+				<target>Do</target>
+			</trans-unit>
+			<trans-unit id="col.title">
+				<source>Title</source>
+				<target>Naslov</target>
+			</trans-unit>
+			<trans-unit id="col.categories">
+				<source>Categories</source>
+				<target>Kategorije</target>
+			</trans-unit>
+			<trans-unit id="col.date">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="col.files">
+				<source>Files</source>
+				<target>Prilozi</target>
+			</trans-unit>
+			<trans-unit id="col.status">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="col.actions">
+				<source>Actions</source>
+				<target>Akcije</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
