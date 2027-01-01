@@ -1,7 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:if condition="{pagination.allPageNumbers -> f:count()} > 1">
     <nav class="site-pagination mt-4" aria-label="{f:translate(key: 'LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:pagination.label')}">
-        <ul class="pagination justify-content-center">
+        <ul class="pagination justify-content-center flex-wrap">
             <f:if condition="{pagination.previousPageNumber} && {pagination.previousPageNumber} >= {pagination.firstPageNumber}">
                 <f:then>
                     <li class="page-item">
@@ -30,7 +30,13 @@
             </f:if>
 
             <f:if condition="{pagination.hasLessPages}">
-                <li class="page-item disabled"><span class="page-link">…</span></li>
+                <li class="page-item">
+                    <a href="{f:uri.action(action: actionName, arguments: {currentPage: pagination.firstPageNumber}, addQueryString: 'untrusted')}"
+                        class="page-link">{pagination.firstPageNumber}</a>
+                </li>
+                <f:if condition="{pagination.displayRangeStart} > 2">
+                    <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                </f:if>
             </f:if>
 
             <f:for each="{pagination.allPageNumbers}" as="page">
@@ -50,7 +56,13 @@
             </f:for>
 
             <f:if condition="{pagination.hasMorePages}">
-                <li class="page-item disabled"><span class="page-link">…</span></li>
+                <f:if condition="{pagination.displayRangeEnd} + 1 < {pagination.lastPageNumber}">
+                    <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                </f:if>
+                <li class="page-item">
+                    <a href="{f:uri.action(action: actionName, arguments: {currentPage: pagination.lastPageNumber}, addQueryString: 'untrusted')}"
+                        class="page-link">{pagination.lastPageNumber}</a>
+                </li>
             </f:if>
 
             <f:if condition="{pagination.nextPageNumber} && {pagination.nextPageNumber} <= {pagination.lastPageNumber}">

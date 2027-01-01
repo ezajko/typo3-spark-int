@@ -12,10 +12,8 @@
             </f:if>
         </n:format.nothing>
 
-        <f:variable name="shareUrl"><n:link newsItem="{newsItem}" settings="{settings}" uriOnly="1" configuration="{forceAbsoluteUrl: 1}" /></f:variable>
         <f:variable name="hasSidebar" value="{f:if(condition: '{newsItem.isEvent} || {newsItem.allRelatedSorted} || {newsItem.relatedFiles} || {newsItem.relatedLinks}', then: 1, else: 0)}" />
         <f:variable name="catClass">{f:if(condition: newsItem.firstCategory, then: ' spark-cat-{newsItem.firstCategory.uid}')}</f:variable>
-        <f:variable name="hasDistinctTeaser" value="{spark:isDistinctTeaser(teaser: newsItem.teaser, bodytext: newsItem.bodytext)}" />
 
         <div class="row g-4 g-lg-5{f:if(condition: hasSidebar, else: ' justify-content-center')}">
             <div class="{f:if(condition: hasSidebar, then: 'col-lg-8', else: 'col-lg-9 col-xl-8')}">
@@ -81,31 +79,19 @@
                         </f:for>
                     </f:if>
 
+                    <f:if condition="{newsItem.contentElements}">
+                        <f:cObject typoscriptObjectPath="lib.tx_news.contentElementRendering">
+                            {newsItem.contentElementIdList}
+                        </f:cObject>
+                    </f:if>
+
                     <f:if condition="{newsItem.bodytext}">
                         <f:then>
-                            <f:if condition="{hasDistinctTeaser}">
-                                <div class="lead text-body-emphasis mb-4" itemprop="description">
-                                    <f:format.html>{newsItem.teaser}</f:format.html>
-                                </div>
-                            </f:if>
-
-                            <f:if condition="{newsItem.contentElements}">
-                                <f:cObject typoscriptObjectPath="lib.tx_news.contentElementRendering">
-                                    {newsItem.contentElementIdList}
-                                </f:cObject>
-                            </f:if>
-
                             <div class="spark-news-detail-body text-body news-text-wrap" itemprop="articleBody">
                                 <f:format.html>{newsItem.bodytext}</f:format.html>
                             </div>
                         </f:then>
                         <f:else>
-                            <f:if condition="{newsItem.contentElements}">
-                                <f:cObject typoscriptObjectPath="lib.tx_news.contentElementRendering">
-                                    {newsItem.contentElementIdList}
-                                </f:cObject>
-                            </f:if>
-
                             <f:if condition="{newsItem.teaser}">
                                 <div class="spark-news-detail-body text-body news-text-wrap" itemprop="articleBody">
                                     <f:format.html>{newsItem.teaser}</f:format.html>
@@ -114,8 +100,8 @@
                         </f:else>
                     </f:if>
 
-                    <footer class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-top pt-4 mt-5">
-                        <f:if condition="{settings.backPid}">
+                    <f:if condition="{settings.backPid}">
+                        <footer class="border-top pt-4 mt-5">
                             <f:link.page pageUid="{settings.backPid}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
                                 <f:if condition="{newsItem.isEvent}">
@@ -129,26 +115,8 @@
                                     </f:else>
                                 </f:if>
                             </f:link.page>
-                        </f:if>
-
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="fw-semibold small text-body-secondary">
-                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang.xlf:news.share" />:
-                            </span>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={shareUrl}" target="_blank"
-                                rel="noopener noreferrer" class="text-body-secondary spark-news-share-link" aria-label="Facebook">
-                                <i class="bi bi-facebook fs-5" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/shareArticle?mini=true&amp;url={shareUrl}"
-                                target="_blank" rel="noopener noreferrer" class="text-body-secondary spark-news-share-link" aria-label="LinkedIn">
-                                <i class="bi bi-linkedin fs-5" aria-hidden="true"></i>
-                            </a>
-                            <a href="mailto:?subject={newsItem.title}&amp;body={shareUrl}"
-                                class="text-body-secondary spark-news-share-link" aria-label="Email">
-                                <i class="bi bi-envelope fs-5" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </footer>
+                        </footer>
+                    </f:if>
                 </article>
             </div>
 
