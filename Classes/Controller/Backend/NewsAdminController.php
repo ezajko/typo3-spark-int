@@ -106,12 +106,14 @@ class NewsAdminController extends ActionController
 
         $currentPage = max(1, (int)($queryParams['page'] ?? $postParams['page'] ?? 1));
         $templatesPid = $this->getTemplatesPid();
+        $defaultStoragePid = $this->getDefaultStoragePid();
+        $storagePids = $this->getStoragePids($templatesPid);
 
-        $stats = $this->fetchStats($templatesPid);
-        $storageFolders = $this->fetchStorageFolders($templatesPid);
+        $stats = $this->fetchStats($templatesPid, $storagePids);
+        $storageFolders = $this->fetchStorageFolders($templatesPid, $storagePids);
         $categories = $this->fetchCategories();
 
-        $countQb = $this->createFilteredQuery($filter, true, $templatesPid);
+        $countQb = $this->createFilteredQuery($filter, true, $templatesPid, $storagePids);
         $totalItems = (int)$countQb->executeQuery()->fetchOne();
         $totalPages = max(1, (int)ceil($totalItems / self::ITEMS_PER_PAGE));
         if ($currentPage > $totalPages) {
@@ -119,7 +121,7 @@ class NewsAdminController extends ActionController
         }
         $offset = ($currentPage - 1) * self::ITEMS_PER_PAGE;
 
-        $listQb = $this->createFilteredQuery($filter, false, $templatesPid);
+        $listQb = $this->createFilteredQuery($filter, false, $templatesPid, $storagePids);
         $listQb
             ->orderBy('n.' . $sort, $direction)
             ->addOrderBy('n.uid', 'DESC')
@@ -191,7 +193,7 @@ class NewsAdminController extends ActionController
             ];
         }
 
-        $targetPid = ((int)$filter['storagePid'] > 0) ? (int)$filter['storagePid'] : self::DEFAULT_STORAGE_PID;
+        $targetPid = ((int)$filter['storagePid'] > 0) ? (int)$filter['storagePid'] : $defaultStoragePid;
         $templateGroups = $this->fetchTemplatesGrouped($templatesPid, $targetPid, $returnUrl);
         $templateCount = 0;
         foreach ($templateGroups as $g) {
@@ -236,7 +238,7 @@ class NewsAdminController extends ActionController
         $returnUrl = (string)$this->uriBuilder->reset()->uriFor('templates');
         $indexReturnUrl = (string)$this->backendUriBuilder->buildUriFromRoute('web_spark_news');
 
-        $templateGroups = $this->fetchTemplatesGrouped($templatesPid, self::DEFAULT_STORAGE_PID, $returnUrl, $indexReturnUrl);
+        $templateGroups = $this->fetchTemplatesGrouped($templatesPid, $this->getDefaultStoragePid(), $returnUrl, $indexReturnUrl);
         $totalTemplates = 0;
         foreach ($templateGroups as $g) {
             $totalTemplates += count($g['items']);
@@ -276,7 +278,7 @@ class NewsAdminController extends ActionController
             }
         }
 
-        $this->addDocHeaderButtons($moduleTemplate, $templatesPid > 0 ? $templatesPid : self::DEFAULT_STORAGE_PID, $returnUrl, 'templates');
+        $this->addDocHeaderButtons($moduleTemplate, $templatesPid > 0 ? $templatesPid : $this->getDefaultStoragePid(), $returnUrl, 'templates');
 
         $moduleTemplate->assignMultiple([
             'templateGroups' => $templateGroups,
@@ -284,7 +286,7 @@ class NewsAdminController extends ActionController
             'templatesPid' => $templatesPid,
             'newTemplateUrl' => $newTemplateUrl,
             'categoryNewLinks' => $categoryNewLinks,
-            'stats' => $this->fetchStats($templatesPid),
+            'stats' => $this->fetchStats($templatesPid, $this->getStoragePids($templatesPid)),
         ]);
 
         return $moduleTemplate->renderResponse('Backend/NewsAdmin/Templates');
@@ -299,7 +301,7 @@ class NewsAdminController extends ActionController
             return new RedirectResponse($this->safeReturnUrl($returnUrl));
         }
 
-        $destPid = $targetPid > 0 ? $targetPid : self::DEFAULT_STORAGE_PID;
+        $destPid = $targetPid > 0 ? $targetPid : $this->getDefaultStoragePid();
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], [
             self::TABLE_NEWS => [
@@ -416,7 +418,7 @@ class NewsAdminController extends ActionController
             return new RedirectResponse($this->safeReturnUrl($returnUrl));
         }
 
-        $targetPid = (int)$row['pid'] > 0 ? (int)$row['pid'] : self::DEFAULT_STORAGE_PID;
+        $targetPid = (int)$row['pid'] > 0 ? (int)$row['pid'] : $this->getDefaultStoragePid();
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], [
             self::TABLE_NEWS => [
@@ -450,27 +452,61 @@ class NewsAdminController extends ActionController
         return new RedirectResponse($this->safeReturnUrl($returnUrl));
     }
 
-    private function getTemplatesPid(): int
+    private function getSiteSetting(string $key, mixed $default = null): mixed
     {
         try {
             foreach ($this->siteFinder->getAllSites() as $site) {
-                $pid = (int)$site->getSettings()->get('spark_news_templates_pid', 0);
-                if ($pid > 0) {
-                    return $pid;
+                $val = $site->getSettings()->get($key, null);
+                if ($val !== null && $val !== '') {
+                    return $val;
                 }
             }
         } catch (\Throwable) {
-            // Fallback to DB lookup below
+            // Fall through to default
+        }
+        return $default;
+    }
+
+    private function getDefaultStoragePid(): int
+    {
+        return (int)$this->getSiteSetting('sparkint.news.recordStoragePid', self::DEFAULT_STORAGE_PID);
+    }
+
+    /**
+     * @return int[]
+     */
+    private function getStoragePids(int $templatesPid): array
+    {
+        $raw = (string)$this->getSiteSetting('sparkint.news.storagePids', '');
+        if ($raw === '') {
+            return [];
+        }
+        $pids = array_values(array_unique(array_filter(
+            array_map('intval', explode(',', $raw)),
+            static fn(int $pid): bool => $pid > 0 && $pid !== $templatesPid
+        )));
+        return $pids;
+    }
+
+    private function getTemplatesPid(): int
+    {
+        $pid = (int)$this->getSiteSetting('sparkint.news.templatesPid', 0);
+        if ($pid > 0) {
+            return $pid;
+        }
+        $legacy = (int)$this->getSiteSetting('spark_news_templates_pid', 0);
+        if ($legacy > 0) {
+            return $legacy;
         }
 
         $conn = $this->connectionPool->getConnectionForTable(self::TABLE_PAGES);
-        $pid = $conn->executeQuery(
+        $found = $conn->executeQuery(
             'SELECT uid FROM ' . self::TABLE_PAGES . ' WHERE doktype = 254 AND title = ? AND deleted = 0 ORDER BY uid ASC LIMIT 1',
             ['News Templates'],
             [Connection::PARAM_STR]
         )->fetchOne();
 
-        return $pid ? (int)$pid : 0;
+        return $found ? (int)$found : 0;
     }
 
     /**
@@ -572,8 +608,9 @@ class NewsAdminController extends ActionController
 
     /**
      * @param array<string, string> $filter
+     * @param int[] $storagePids
      */
-    private function createFilteredQuery(array $filter, bool $isCount, int $templatesPid): QueryBuilder
+    private function createFilteredQuery(array $filter, bool $isCount, int $templatesPid, array $storagePids = []): QueryBuilder
     {
         $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE_NEWS);
         $qb->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
@@ -596,7 +633,11 @@ class NewsAdminController extends ActionController
         }
 
         $qb->where($qb->expr()->eq('n.sys_language_uid', 0));
-        if ($templatesPid > 0) {
+        if (!empty($storagePids)) {
+            $qb->andWhere(
+                $qb->expr()->in('n.pid', $qb->createNamedParameter($storagePids, Connection::PARAM_INT_ARRAY))
+            );
+        } elseif ($templatesPid > 0) {
             $qb->andWhere(
                 $qb->expr()->neq('n.pid', $qb->createNamedParameter($templatesPid, Connection::PARAM_INT))
             );
@@ -688,26 +729,35 @@ class NewsAdminController extends ActionController
     }
 
     /**
+     * @param int[] $storagePids
      * @return array<string, int>
      */
-    private function fetchStats(int $templatesPid): array
+    private function fetchStats(int $templatesPid, array $storagePids = []): array
     {
         $conn = $this->connectionPool->getConnectionForTable(self::TABLE_NEWS);
+        $qb = $conn->createQueryBuilder();
+        $qb->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
         $now = time();
-        $row = $conn->executeQuery(
-            'SELECT
-                COUNT(*) AS total,
-                SUM(hidden = 0) AS active,
-                SUM(hidden = 1) AS hidden,
-                SUM(istopnews = 1) AS top,
-                SUM(is_event = 1) AS events,
-                SUM(is_event = 1 AND datetime >= ?) AS upcomingEvents,
-                SUM(categories = 0) AS noCategory
-             FROM ' . self::TABLE_NEWS . '
-             WHERE deleted = 0 AND sys_language_uid = 0 AND pid != ?',
-            [$now, $templatesPid],
-            [Connection::PARAM_INT, Connection::PARAM_INT]
-        )->fetchAssociative();
+
+        $qb->selectLiteral(
+            'COUNT(*) AS total',
+            'SUM(hidden = 0) AS active',
+            'SUM(hidden = 1) AS hidden',
+            'SUM(istopnews = 1) AS top',
+            'SUM(is_event = 1) AS events',
+            'SUM(is_event = 1 AND datetime >= ' . $qb->createNamedParameter($now, Connection::PARAM_INT) . ') AS upcomingEvents',
+            'SUM(categories = 0) AS noCategory'
+        )
+            ->from(self::TABLE_NEWS)
+            ->where($qb->expr()->eq('sys_language_uid', 0));
+
+        if (!empty($storagePids)) {
+            $qb->andWhere($qb->expr()->in('pid', $qb->createNamedParameter($storagePids, Connection::PARAM_INT_ARRAY)));
+        } elseif ($templatesPid > 0) {
+            $qb->andWhere($qb->expr()->neq('pid', $qb->createNamedParameter($templatesPid, Connection::PARAM_INT)));
+        }
+
+        $row = $qb->executeQuery()->fetchAssociative();
 
         return [
             'total' => (int)($row['total'] ?? 0),
@@ -721,21 +771,29 @@ class NewsAdminController extends ActionController
     }
 
     /**
+     * @param int[] $storagePids
      * @return array<int, array<string, mixed>>
      */
-    private function fetchStorageFolders(int $templatesPid): array
+    private function fetchStorageFolders(int $templatesPid, array $storagePids = []): array
     {
-        $conn = $this->connectionPool->getConnectionForTable(self::TABLE_NEWS);
-        return $conn->executeQuery(
-            'SELECT n.pid AS uid, COALESCE(p.title, CONCAT("PID ", n.pid)) AS title, COUNT(n.uid) AS cnt
-             FROM ' . self::TABLE_NEWS . ' n
-             LEFT JOIN ' . self::TABLE_PAGES . ' p ON p.uid = n.pid
-             WHERE n.deleted = 0 AND n.sys_language_uid = 0 AND n.pid != ?
-             GROUP BY n.pid, p.title
-             ORDER BY cnt DESC',
-            [$templatesPid],
-            [Connection::PARAM_INT]
-        )->fetchAllAssociative();
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE_NEWS);
+        $qb->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
+        $qb->select('n.pid AS uid')
+            ->addSelectLiteral('COALESCE(p.title, CONCAT("PID ", n.pid)) AS title')
+            ->addSelectLiteral('COUNT(n.uid) AS cnt')
+            ->from(self::TABLE_NEWS, 'n')
+            ->leftJoin('n', self::TABLE_PAGES, 'p', $qb->expr()->eq('p.uid', 'n.pid'))
+            ->where($qb->expr()->eq('n.sys_language_uid', 0))
+            ->groupBy('n.pid', 'p.title')
+            ->orderBy('cnt', 'DESC');
+
+        if (!empty($storagePids)) {
+            $qb->andWhere($qb->expr()->in('n.pid', $qb->createNamedParameter($storagePids, Connection::PARAM_INT_ARRAY)));
+        } elseif ($templatesPid > 0) {
+            $qb->andWhere($qb->expr()->neq('n.pid', $qb->createNamedParameter($templatesPid, Connection::PARAM_INT)));
+        }
+
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     /**
@@ -845,7 +903,10 @@ class NewsAdminController extends ActionController
     private function buildFrontendPreviewUrl(int $uid, bool $isEvent): string
     {
         try {
-            $site = $this->siteFinder->getSiteByPageId($isEvent ? self::EVENT_DETAIL_PID : self::NEWS_DETAIL_PID);
+            $detailPid = $isEvent
+                ? (int)$this->getSiteSetting('sparkint.news.eventDetailPid', self::EVENT_DETAIL_PID)
+                : (int)$this->getSiteSetting('sparkint.news.detailPid', self::NEWS_DETAIL_PID);
+            $site = $this->siteFinder->getSiteByPageId($detailPid);
             $base = rtrim((string)$site->getBase(), '/');
             if ($isEvent) {
                 return $base . '/novosti-i-dogadaji/dogadjaji/dogadjaj/' . $uid;

@@ -12,6 +12,8 @@ return [
         'workspaces' => '*',
         'path' => '/module/web/spark-news',
         'iconIdentifier' => 'content-news',
+        'inheritNavigationComponentFromMainModule' => false,
+        'navigationComponent' => '',
         'labels' => 'LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf',
         'extensionName' => 'SparkInt',
         'controllerActions' => [
