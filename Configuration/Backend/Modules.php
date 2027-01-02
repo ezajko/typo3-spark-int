@@ -17,6 +17,9 @@ return [
         'controllerActions' => [
             NewsAdminController::class => [
                 'index',
+                'templates',
+                'useTemplate',
+                'duplicateTemplate',
                 'duplicate',
                 'toggleHidden',
                 'toggleTopNews',

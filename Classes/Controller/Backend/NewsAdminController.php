@@ -25,9 +25,9 @@ use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 
 /**
  * Backend module controller for News & Events management.
- * Replaces the paid EXT:news_administration stub with a lightweight
- * editor-accessible manager featuring quick templates, health chips,
- * search, multi-filter, duplicate-as-draft and one-click toggles.
+ * Replaces the paid EXT:news_administration stub with an editor-accessible
+ * manager featuring DB-backed editable full templates grouped by category,
+ * search, multi-filter, health chips, duplicate-as-draft and quick toggles.
  *
  * @author Ernedin Zajko <ezajko@root.ba>
  */
@@ -44,104 +44,6 @@ class NewsAdminController extends ActionController
     private const DEFAULT_STORAGE_PID = 992;
     private const NEWS_DETAIL_PID = 1025;
     private const EVENT_DETAIL_PID = 1602;
-
-    /**
-     * Quick-create templates (category + defaults passed via FormEngine defVals).
-     *
-     * @var array<int, array<string, mixed>>
-     */
-    private const TEMPLATES = [
-        [
-            'key' => 'notice',
-            'label' => 'Obavještenje',
-            'icon' => 'content-news',
-            'category' => 4,
-            'isEvent' => 0,
-            'title' => '',
-            'bodytext' => '',
-            'accent' => '#75787B',
-        ],
-        [
-            'key' => 'study',
-            'label' => 'Studij',
-            'icon' => 'content-book',
-            'category' => 14,
-            'isEvent' => 0,
-            'title' => '',
-            'bodytext' => '',
-            'accent' => '#00629B',
-        ],
-        [
-            'key' => 'competition',
-            'label' => 'Konkurs',
-            'icon' => 'actions-document-add',
-            'category' => 2,
-            'isEvent' => 0,
-            'title' => 'Konkurs – ',
-            'bodytext' => '<p>Tekst konkursa i uslovi prijave nalaze se u priloženim dokumentima.</p>',
-            'accent' => '#861F41',
-        ],
-        [
-            'key' => 'defense',
-            'label' => 'Javna odbrana',
-            'icon' => 'actions-graduation-cap',
-            'category' => 34,
-            'isEvent' => 0,
-            'title' => 'Obavijest o odbrani rada – ',
-            'bodytext' => '<p>Obavijest o javnoj odbrani rada nalazi se u prilogu.</p>',
-            'accent' => '#772583',
-        ],
-        [
-            'key' => 'public_review',
-            'label' => 'Uvid javnosti',
-            'icon' => 'actions-eye',
-            'category' => 27,
-            'isEvent' => 0,
-            'title' => 'Uvid javnosti – ',
-            'bodytext' => '<p>Izvještaj se stavlja na uvid javnosti u skladu s važećim propisima.</p>',
-            'accent' => '#002855',
-        ],
-        [
-            'key' => 'procurement',
-            'label' => 'Javna nabavka',
-            'icon' => 'actions-file-text',
-            'category' => 13,
-            'isEvent' => 0,
-            'title' => 'Javna nabavka – ',
-            'bodytext' => '<p>Odluka i prateća dokumentacija postupka javne nabavke nalaze se u prilogu.</p>',
-            'accent' => '#6B5600',
-        ],
-        [
-            'key' => 'event',
-            'label' => 'Događaj',
-            'icon' => 'actions-calendar',
-            'category' => 32,
-            'isEvent' => 1,
-            'title' => '',
-            'bodytext' => '',
-            'accent' => '#E87722',
-        ],
-        [
-            'key' => 'research',
-            'label' => 'Istraživanje',
-            'icon' => 'actions-rocket',
-            'category' => 59,
-            'isEvent' => 0,
-            'title' => '',
-            'bodytext' => '',
-            'accent' => '#B45309',
-        ],
-        [
-            'key' => 'cooperation',
-            'label' => 'Saradnja',
-            'icon' => 'actions-globe',
-            'category' => 60,
-            'isEvent' => 0,
-            'title' => '',
-            'bodytext' => '',
-            'accent' => '#006341',
-        ],
-    ];
 
     /**
      * Category badge accents matching www-sds _spark-extensions.scss.
@@ -203,14 +105,13 @@ class NewsAdminController extends ActionController
         $direction = strtoupper((string)($queryParams['direction'] ?? $postParams['direction'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
 
         $currentPage = max(1, (int)($queryParams['page'] ?? $postParams['page'] ?? 1));
+        $templatesPid = $this->getTemplatesPid();
 
-        // Base stats (unfiltered, across all non-deleted default-language news records)
-        $stats = $this->fetchStats();
-        $storageFolders = $this->fetchStorageFolders();
+        $stats = $this->fetchStats($templatesPid);
+        $storageFolders = $this->fetchStorageFolders($templatesPid);
         $categories = $this->fetchCategories();
 
-        // Build filtered query
-        $countQb = $this->createFilteredQuery($filter, true);
+        $countQb = $this->createFilteredQuery($filter, true, $templatesPid);
         $totalItems = (int)$countQb->executeQuery()->fetchOne();
         $totalPages = max(1, (int)ceil($totalItems / self::ITEMS_PER_PAGE));
         if ($currentPage > $totalPages) {
@@ -218,7 +119,7 @@ class NewsAdminController extends ActionController
         }
         $offset = ($currentPage - 1) * self::ITEMS_PER_PAGE;
 
-        $listQb = $this->createFilteredQuery($filter, false);
+        $listQb = $this->createFilteredQuery($filter, false, $templatesPid);
         $listQb
             ->orderBy('n.' . $sort, $direction)
             ->addOrderBy('n.uid', 'DESC')
@@ -234,8 +135,9 @@ class NewsAdminController extends ActionController
             $folderMap[(int)$f['uid']] = (string)$f['title'];
         }
 
+        $filterArgs = array_filter($filter, static fn(string $v): bool => $v !== '');
         $returnUrl = (string)$this->backendUriBuilder->buildUriFromRoute('web_spark_news', [
-            'filter' => array_filter($filter, static fn(string $v): bool => $v !== ''),
+            'filter' => $filterArgs,
             'sort' => $sort,
             'direction' => strtolower($direction),
             'page' => $currentPage,
@@ -289,37 +191,17 @@ class NewsAdminController extends ActionController
             ];
         }
 
-        // Build quick-create template links
         $targetPid = ((int)$filter['storagePid'] > 0) ? (int)$filter['storagePid'] : self::DEFAULT_STORAGE_PID;
-        $templates = [];
-        foreach (self::TEMPLATES as $tpl) {
-            $defVals = [
-                'categories' => (string)$tpl['category'],
-                'is_event' => (int)$tpl['isEvent'],
-                'datetime' => time(),
-            ];
-            if ($tpl['title'] !== '') {
-                $defVals['title'] = (string)$tpl['title'];
-            }
-            if ($tpl['bodytext'] !== '') {
-                $defVals['bodytext'] = (string)$tpl['bodytext'];
-            }
-            $templates[] = [
-                'label' => $tpl['label'],
-                'icon' => $tpl['icon'],
-                'accent' => $tpl['accent'],
-                'url' => (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
-                    'edit' => [self::TABLE_NEWS => [$targetPid => 'new']],
-                    'defVals' => [self::TABLE_NEWS => $defVals],
-                    'returnUrl' => $returnUrl,
-                ]),
-            ];
+        $templateGroups = $this->fetchTemplatesGrouped($templatesPid, $targetPid, $returnUrl);
+        $templateCount = 0;
+        foreach ($templateGroups as $g) {
+            $templateCount += count($g['items']);
         }
 
         $pagination = $this->buildPagination($currentPage, $totalPages);
-        $hasActiveFilter = (bool)array_filter($filter, static fn(string $v): bool => $v !== '');
+        $hasActiveFilter = (bool)$filterArgs;
 
-        $this->addDocHeaderButtons($moduleTemplate, $targetPid, $returnUrl);
+        $this->addDocHeaderButtons($moduleTemplate, $targetPid, $returnUrl, 'index');
 
         $moduleTemplate->assignMultiple([
             'items' => $items,
@@ -336,13 +218,160 @@ class NewsAdminController extends ActionController
             'pagination' => $pagination,
             'categories' => $categories,
             'storageFolders' => $storageFolders,
-            'templates' => $templates,
+            'templateGroups' => $templateGroups,
+            'templateCount' => $templateCount,
+            'templatesPid' => $templatesPid,
             'stats' => $stats,
             'returnUrl' => $returnUrl,
-            'filterArgs' => array_filter($filter, static fn(string $v): bool => $v !== ''),
+            'filterArgs' => $filterArgs,
         ]);
 
         return $moduleTemplate->renderResponse('Backend/NewsAdmin/Index');
+    }
+
+    public function templatesAction(): ResponseInterface
+    {
+        $moduleTemplate = $this->moduleTemplateFactory->create($this->request);
+        $templatesPid = $this->getTemplatesPid();
+        $returnUrl = (string)$this->uriBuilder->reset()->uriFor('templates');
+        $indexReturnUrl = (string)$this->backendUriBuilder->buildUriFromRoute('web_spark_news');
+
+        $templateGroups = $this->fetchTemplatesGrouped($templatesPid, self::DEFAULT_STORAGE_PID, $returnUrl, $indexReturnUrl);
+        $totalTemplates = 0;
+        foreach ($templateGroups as $g) {
+            $totalTemplates += count($g['items']);
+        }
+
+        $newTemplateUrl = $templatesPid > 0
+            ? (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                'edit' => [self::TABLE_NEWS => [$templatesPid => 'new']],
+                'defVals' => [self::TABLE_NEWS => ['hidden' => 1, 'datetime' => time()]],
+                'returnUrl' => $returnUrl,
+            ])
+            : '';
+
+        $categories = $this->fetchCategories();
+        $categoryNewLinks = [];
+        if ($templatesPid > 0) {
+            foreach ($categories as $cat) {
+                if ($cat['parent'] > 0) {
+                    continue;
+                }
+                $colors = self::CATEGORY_COLORS[$cat['uid']] ?? ['bg' => '#eef0f1', 'ink' => '#495057'];
+                $categoryNewLinks[] = [
+                    'uid' => $cat['uid'],
+                    'title' => $cat['title'],
+                    'ink' => $colors['ink'],
+                    'url' => (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                        'edit' => [self::TABLE_NEWS => [$templatesPid => 'new']],
+                        'defVals' => [self::TABLE_NEWS => [
+                            'hidden' => 1,
+                            'categories' => (string)$cat['uid'],
+                            'is_event' => $cat['uid'] === 32 ? 1 : 0,
+                            'datetime' => time(),
+                        ]],
+                        'returnUrl' => $returnUrl,
+                    ]),
+                ];
+            }
+        }
+
+        $this->addDocHeaderButtons($moduleTemplate, $templatesPid > 0 ? $templatesPid : self::DEFAULT_STORAGE_PID, $returnUrl, 'templates');
+
+        $moduleTemplate->assignMultiple([
+            'templateGroups' => $templateGroups,
+            'totalTemplates' => $totalTemplates,
+            'templatesPid' => $templatesPid,
+            'newTemplateUrl' => $newTemplateUrl,
+            'categoryNewLinks' => $categoryNewLinks,
+            'stats' => $this->fetchStats($templatesPid),
+        ]);
+
+        return $moduleTemplate->renderResponse('Backend/NewsAdmin/Templates');
+    }
+
+    public function useTemplateAction(int $uid, int $targetPid = 0, string $returnUrl = ''): ResponseInterface
+    {
+        $templatesPid = $this->getTemplatesPid();
+        $row = $this->fetchSingleNews($uid);
+        if ($row === null || ($templatesPid > 0 && (int)$row['pid'] !== $templatesPid)) {
+            $this->addFlashMessage('Šablon nije pronađen.', '', ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->safeReturnUrl($returnUrl));
+        }
+
+        $destPid = $targetPid > 0 ? $targetPid : self::DEFAULT_STORAGE_PID;
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], [
+            self::TABLE_NEWS => [
+                $uid => [
+                    'copy' => [
+                        'action' => 'paste',
+                        'target' => $destPid,
+                        'update' => [
+                            'hidden' => 1,
+                            'istopnews' => 0,
+                            'datetime' => time(),
+                            'path_segment' => '',
+                            'title' => (string)$row['title'],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+        $dataHandler->process_cmdmap();
+
+        $newUid = (int)($dataHandler->copyMappingArray_merged[self::TABLE_NEWS][$uid] ?? 0);
+        if ($newUid > 0) {
+            $editUrl = (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                'edit' => [self::TABLE_NEWS => [$newUid => 'edit']],
+                'returnUrl' => $this->safeReturnUrl($returnUrl),
+            ]);
+            return new RedirectResponse($editUrl);
+        }
+
+        $this->addFlashMessage('Kreiranje objave iz šablona nije uspjelo.', '', ContextualFeedbackSeverity::ERROR);
+        return new RedirectResponse($this->safeReturnUrl($returnUrl));
+    }
+
+    public function duplicateTemplateAction(int $uid, string $returnUrl = ''): ResponseInterface
+    {
+        $templatesPid = $this->getTemplatesPid();
+        $row = $this->fetchSingleNews($uid);
+        if ($row === null || $templatesPid <= 0 || (int)$row['pid'] !== $templatesPid) {
+            $this->addFlashMessage('Šablon nije pronađen.', '', ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->safeReturnUrl($returnUrl));
+        }
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], [
+            self::TABLE_NEWS => [
+                $uid => [
+                    'copy' => [
+                        'action' => 'paste',
+                        'target' => $templatesPid,
+                        'update' => [
+                            'hidden' => 1,
+                            'istopnews' => 0,
+                            'datetime' => time(),
+                            'title' => '[KOP] ' . (string)$row['title'],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+        $dataHandler->process_cmdmap();
+
+        $newUid = (int)($dataHandler->copyMappingArray_merged[self::TABLE_NEWS][$uid] ?? 0);
+        if ($newUid > 0) {
+            $editUrl = (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                'edit' => [self::TABLE_NEWS => [$newUid => 'edit']],
+                'returnUrl' => (string)$this->uriBuilder->reset()->uriFor('templates'),
+            ]);
+            return new RedirectResponse($editUrl);
+        }
+
+        $this->addFlashMessage('Kopiranje šablona nije uspjelo.', '', ContextualFeedbackSeverity::ERROR);
+        return new RedirectResponse($this->safeReturnUrl($returnUrl));
     }
 
     public function toggleHiddenAction(int $uid, string $returnUrl = ''): ResponseInterface
@@ -399,6 +428,7 @@ class NewsAdminController extends ActionController
                             'hidden' => 1,
                             'istopnews' => 0,
                             'datetime' => time(),
+                            'path_segment' => '',
                             'title' => '[KOP] ' . (string)$row['title'],
                         ],
                     ],
@@ -420,10 +450,130 @@ class NewsAdminController extends ActionController
         return new RedirectResponse($this->safeReturnUrl($returnUrl));
     }
 
+    private function getTemplatesPid(): int
+    {
+        try {
+            foreach ($this->siteFinder->getAllSites() as $site) {
+                $pid = (int)$site->getSettings()->get('spark_news_templates_pid', 0);
+                if ($pid > 0) {
+                    return $pid;
+                }
+            }
+        } catch (\Throwable) {
+            // Fallback to DB lookup below
+        }
+
+        $conn = $this->connectionPool->getConnectionForTable(self::TABLE_PAGES);
+        $pid = $conn->executeQuery(
+            'SELECT uid FROM ' . self::TABLE_PAGES . ' WHERE doktype = 254 AND title = ? AND deleted = 0 ORDER BY uid ASC LIMIT 1',
+            ['News Templates'],
+            [Connection::PARAM_STR]
+        )->fetchOne();
+
+        return $pid ? (int)$pid : 0;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function fetchTemplatesGrouped(int $templatesPid, int $targetPid, string $editReturnUrl, string $useReturnUrl = ''): array
+    {
+        if ($templatesPid <= 0) {
+            return [];
+        }
+        if ($useReturnUrl === '') {
+            $useReturnUrl = $editReturnUrl;
+        }
+
+        $conn = $this->connectionPool->getConnectionForTable(self::TABLE_NEWS);
+        $rows = $conn->executeQuery(
+            'SELECT uid, title, bodytext, is_event, fal_related_files, sorting, tstamp
+             FROM ' . self::TABLE_NEWS . '
+             WHERE pid = ? AND deleted = 0 AND sys_language_uid = 0
+             ORDER BY sorting ASC, title ASC',
+            [$templatesPid],
+            [Connection::PARAM_INT]
+        )->fetchAllAssociative();
+
+        if (empty($rows)) {
+            return [];
+        }
+
+        $uids = array_map(static fn(array $r): int => (int)$r['uid'], $rows);
+        $catMap = $this->fetchCategoriesForNews($uids);
+
+        $groups = [];
+        foreach ($rows as $row) {
+            $uid = (int)$row['uid'];
+            $cats = $catMap[$uid] ?? [];
+            $primary = $cats[0] ?? ['uid' => 0, 'title' => 'Ostalo', 'bg' => '#eef0f1', 'ink' => '#495057'];
+            $groupKey = (int)$primary['uid'];
+
+            if (!isset($groups[$groupKey])) {
+                $groups[$groupKey] = [
+                    'uid' => $groupKey,
+                    'title' => (string)$primary['title'],
+                    'bg' => (string)$primary['bg'],
+                    'ink' => (string)$primary['ink'],
+                    'newInCatUrl' => (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                        'edit' => [self::TABLE_NEWS => [$templatesPid => 'new']],
+                        'defVals' => [self::TABLE_NEWS => array_filter([
+                            'hidden' => 1,
+                            'categories' => $groupKey > 0 ? (string)$groupKey : '',
+                            'is_event' => $groupKey === 32 ? 1 : 0,
+                            'datetime' => time(),
+                        ], static fn(mixed $v): bool => $v !== '')],
+                        'returnUrl' => $editReturnUrl,
+                    ]),
+                    'items' => [],
+                ];
+            }
+
+            $plain = html_entity_decode(strip_tags((string)$row['bodytext']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $plain = trim(preg_replace('/\s+/u', ' ', $plain) ?? '');
+            if (mb_strlen($plain) > 150) {
+                $plain = mb_substr($plain, 0, 147) . '…';
+            }
+
+            $groups[$groupKey]['items'][] = [
+                'uid' => $uid,
+                'title' => (string)$row['title'],
+                'preview' => $plain,
+                'isEvent' => (int)$row['is_event'] === 1,
+                'fileCount' => (int)$row['fal_related_files'],
+                'categories' => $cats,
+                'tstamp' => (int)$row['tstamp'],
+                'useUrl' => $this->uriBuilder->reset()->uriFor('useTemplate', [
+                    'uid' => $uid,
+                    'targetPid' => $targetPid,
+                    'returnUrl' => $useReturnUrl,
+                ]),
+                'editUrl' => (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
+                    'edit' => [self::TABLE_NEWS => [$uid => 'edit']],
+                    'returnUrl' => $editReturnUrl,
+                ]),
+                'duplicateUrl' => $this->uriBuilder->reset()->uriFor('duplicateTemplate', [
+                    'uid' => $uid,
+                    'returnUrl' => $editReturnUrl,
+                ]),
+                'deleteUrl' => (string)$this->backendUriBuilder->buildUriFromRoute('tce_db', [
+                    'cmd' => [self::TABLE_NEWS => [$uid => ['delete' => 1]]],
+                    'redirect' => $editReturnUrl,
+                ]),
+            ];
+        }
+
+        // Sort groups by sys_category sorting order (with "Ostalo" last)
+        $order = [4 => 1, 14 => 2, 2 => 3, 34 => 4, 27 => 5, 32 => 6, 13 => 7, 59 => 8, 60 => 9, 0 => 99];
+        usort($groups, static fn(array $a, array $b): int => ($order[$a['uid']] ?? 50) <=> ($order[$b['uid']] ?? 50));
+
+        return $groups;
+    }
+
     /**
      * @param array<string, string> $filter
      */
-    private function createFilteredQuery(array $filter, bool $isCount): QueryBuilder
+    private function createFilteredQuery(array $filter, bool $isCount, int $templatesPid): QueryBuilder
     {
         $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE_NEWS);
         $qb->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
@@ -445,11 +595,13 @@ class NewsAdminController extends ActionController
             )->from(self::TABLE_NEWS, 'n');
         }
 
-        $qb->where(
-            $qb->expr()->eq('n.sys_language_uid', 0)
-        );
+        $qb->where($qb->expr()->eq('n.sys_language_uid', 0));
+        if ($templatesPid > 0) {
+            $qb->andWhere(
+                $qb->expr()->neq('n.pid', $qb->createNamedParameter($templatesPid, Connection::PARAM_INT))
+            );
+        }
 
-        // Search (title, bodytext, teaser, or numeric uid)
         if ($filter['search'] !== '') {
             $term = $filter['search'];
             $like = '%' . $qb->escapeLikeWildcards($term) . '%';
@@ -464,7 +616,6 @@ class NewsAdminController extends ActionController
             $qb->andWhere($qb->expr()->or(...$ors));
         }
 
-        // Category filter
         if ($filter['category'] !== '' && ctype_digit($filter['category'])) {
             $catUid = (int)$filter['category'];
             $subQb = $this->connectionPool->getQueryBuilderForTable(self::TABLE_CATEGORY_MM);
@@ -485,14 +636,12 @@ class NewsAdminController extends ActionController
             }
         }
 
-        // Type filter
         if ($filter['type'] === 'news') {
             $qb->andWhere($qb->expr()->eq('n.is_event', 0));
         } elseif ($filter['type'] === 'event') {
             $qb->andWhere($qb->expr()->eq('n.is_event', 1));
         }
 
-        // Status filter
         if ($filter['status'] === 'active') {
             $qb->andWhere($qb->expr()->eq('n.hidden', 0));
         } elseif ($filter['status'] === 'hidden') {
@@ -501,14 +650,12 @@ class NewsAdminController extends ActionController
             $qb->andWhere($qb->expr()->eq('n.istopnews', 1));
         }
 
-        // Storage PID
         if ($filter['storagePid'] !== '' && ctype_digit($filter['storagePid'])) {
             $qb->andWhere(
                 $qb->expr()->eq('n.pid', $qb->createNamedParameter((int)$filter['storagePid'], Connection::PARAM_INT))
             );
         }
 
-        // Date range
         if ($filter['dateFrom'] !== '') {
             $tsFrom = strtotime($filter['dateFrom'] . ' 00:00:00');
             if ($tsFrom !== false) {
@@ -522,7 +669,6 @@ class NewsAdminController extends ActionController
             }
         }
 
-        // Quick health chips
         if ($filter['quick'] === 'noCategory') {
             $qb->andWhere($qb->expr()->eq('n.categories', 0));
         } elseif ($filter['quick'] === 'hidden') {
@@ -544,7 +690,7 @@ class NewsAdminController extends ActionController
     /**
      * @return array<string, int>
      */
-    private function fetchStats(): array
+    private function fetchStats(int $templatesPid): array
     {
         $conn = $this->connectionPool->getConnectionForTable(self::TABLE_NEWS);
         $now = time();
@@ -558,9 +704,9 @@ class NewsAdminController extends ActionController
                 SUM(is_event = 1 AND datetime >= ?) AS upcomingEvents,
                 SUM(categories = 0) AS noCategory
              FROM ' . self::TABLE_NEWS . '
-             WHERE deleted = 0 AND sys_language_uid = 0',
-            [$now],
-            [Connection::PARAM_INT]
+             WHERE deleted = 0 AND sys_language_uid = 0 AND pid != ?',
+            [$now, $templatesPid],
+            [Connection::PARAM_INT, Connection::PARAM_INT]
         )->fetchAssociative();
 
         return [
@@ -577,16 +723,18 @@ class NewsAdminController extends ActionController
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function fetchStorageFolders(): array
+    private function fetchStorageFolders(int $templatesPid): array
     {
         $conn = $this->connectionPool->getConnectionForTable(self::TABLE_NEWS);
         return $conn->executeQuery(
             'SELECT n.pid AS uid, COALESCE(p.title, CONCAT("PID ", n.pid)) AS title, COUNT(n.uid) AS cnt
              FROM ' . self::TABLE_NEWS . ' n
              LEFT JOIN ' . self::TABLE_PAGES . ' p ON p.uid = n.pid
-             WHERE n.deleted = 0 AND n.sys_language_uid = 0
+             WHERE n.deleted = 0 AND n.sys_language_uid = 0 AND n.pid != ?
              GROUP BY n.pid, p.title
-             ORDER BY cnt DESC'
+             ORDER BY cnt DESC',
+            [$templatesPid],
+            [Connection::PARAM_INT]
         )->fetchAllAssociative();
     }
 
@@ -608,6 +756,7 @@ class NewsAdminController extends ActionController
             $label = (int)$r['parent'] > 0 ? '— ' . (string)$r['title'] : (string)$r['title'];
             $out[] = [
                 'uid' => (int)$r['uid'],
+                'parent' => (int)$r['parent'],
                 'title' => (string)$r['title'],
                 'label' => $label,
             ];
@@ -731,17 +880,20 @@ class NewsAdminController extends ActionController
         ];
     }
 
-    private function addDocHeaderButtons(ModuleTemplate $moduleTemplate, int $storagePid, string $returnUrl): void
+    private function addDocHeaderButtons(ModuleTemplate $moduleTemplate, int $storagePid, string $returnUrl, string $activeView): void
     {
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
 
         $newUrl = (string)$this->backendUriBuilder->buildUriFromRoute('record_edit', [
             'edit' => [self::TABLE_NEWS => [$storagePid => 'new']],
+            'defVals' => $activeView === 'templates'
+                ? [self::TABLE_NEWS => ['hidden' => 1, 'datetime' => time()]]
+                : [],
             'returnUrl' => $returnUrl,
         ]);
         $newButton = $buttonBar->makeLinkButton()
             ->setHref($newUrl)
-            ->setTitle('Nova vijest')
+            ->setTitle($activeView === 'templates' ? 'Novi šablon' : 'Nova vijest')
             ->setShowLabelText(true)
             ->setIcon($this->iconFactory->getIcon('actions-add', Icon::SIZE_SMALL));
         $buttonBar->addButton($newButton, ButtonBar::BUTTON_POSITION_LEFT, 1);

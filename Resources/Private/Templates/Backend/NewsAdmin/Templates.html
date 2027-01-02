@@ -1,0 +1,140 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true">
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-3">
+            <h1 class="mb-0">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.title" default="Šabloni objava" />
+            </h1>
+            <div class="btn-group btn-group-sm" role="group">
+                <f:link.action action="index" class="btn btn-default">
+                    <core:icon identifier="content-news" size="small" />
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:tab.news" default="Vijesti" />
+                    <span class="badge bg-body-secondary text-body ms-1">{stats.total}</span>
+                </f:link.action>
+                <f:link.action action="templates" class="btn btn-primary">
+                    <core:icon identifier="actions-document-add" size="small" />
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:tab.templates" default="Šabloni" />
+                    <span class="badge bg-body-secondary text-body ms-1">{totalTemplates}</span>
+                </f:link.action>
+            </div>
+        </div>
+        <f:if condition="{newTemplateUrl}">
+            <a href="{newTemplateUrl}" class="btn btn-sm btn-primary">
+                <core:icon identifier="actions-add" size="small" /> Novi šablon
+            </a>
+        </f:if>
+    </div>
+
+    <f:flashMessages />
+
+    <p class="text-body-secondary mb-3">
+        Šabloni su obični skriveni <code>tx_news_domain_model_news</code> zapisi u folderu
+        <strong>News Templates</strong> (PID {templatesPid}) — možete uređivati naslov, puni HTML tekst,
+        kategorije, tip (<em>Vijest/Događaj</em>) i priloge. Klik na <strong>Koristi</strong> kopira šablon
+        kao novi skriveni draft u <strong>News</strong> i odmah ga otvara za uređivanje.
+    </p>
+
+    <f:if condition="{categoryNewLinks}">
+        <div class="card mb-4">
+            <div class="card-body py-2 px-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small fw-semibold text-body-secondary me-1">Dodaj šablon za:</span>
+                    <f:for each="{categoryNewLinks}" as="cl">
+                        <a href="{cl.url}" class="btn btn-sm btn-default" style="border-left: 3px solid {cl.ink};">
+                            <core:icon identifier="actions-add" size="small" /> {cl.title}
+                        </a>
+                    </f:for>
+                </div>
+            </div>
+        </div>
+    </f:if>
+
+    <f:if condition="{templateGroups}">
+        <f:then>
+            <f:for each="{templateGroups}" as="group">
+                <div class="card mb-4" style="border-left: 4px solid {group.ink};">
+                    <div class="card-header d-flex align-items-center justify-content-between py-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge" style="background-color: {group.bg}; color: {group.ink}; font-weight: 600;">
+                                {group.title}
+                            </span>
+                            <span class="small text-body-secondary">
+                                {group.items -> f:count()} {f:if(condition: '{group.items -> f:count()} == 1', then: 'šablon', else: 'šablona')}
+                            </span>
+                        </div>
+                        <a href="{group.newInCatUrl}" class="btn btn-sm btn-default">
+                            <core:icon identifier="actions-add" size="small" /> Novi u ovoj kategoriji
+                        </a>
+                    </div>
+                    <div class="table-fit">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                <f:for each="{group.items}" as="tpl">
+                                    <tr>
+                                        <td style="width: 38%;">
+                                            <div class="d-flex align-items-start gap-2">
+                                                <f:if condition="{tpl.isEvent}">
+                                                    <f:then><core:icon identifier="actions-calendar" size="small" /></f:then>
+                                                    <f:else><core:icon identifier="content-news" size="small" /></f:else>
+                                                </f:if>
+                                                <div>
+                                                    <a href="{tpl.editUrl}" class="fw-semibold text-decoration-none">
+                                                        {tpl.title}
+                                                    </a>
+                                                    <div class="small text-body-secondary">
+                                                        ID {tpl.uid}
+                                                        <f:if condition="{tpl.fileCount} > 0">
+                                                            · {tpl.fileCount} prilog(a)
+                                                        </f:if>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="small text-body-secondary">
+                                            {tpl.preview}
+                                        </td>
+                                        <td style="width: 220px;" class="text-end text-nowrap">
+                                            <a href="{tpl.useUrl}" class="btn btn-sm btn-primary me-1" title="Kreiraj novu vijest iz ovog šablona">
+                                                <core:icon identifier="actions-document-add" size="small" /> Koristi
+                                            </a>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{tpl.editUrl}" class="btn btn-default" title="Uredi šablon">
+                                                    <core:icon identifier="actions-open" size="small" />
+                                                </a>
+                                                <a href="{tpl.duplicateUrl}" class="btn btn-default" title="Dupliraj šablon">
+                                                    <core:icon identifier="actions-edit-copy" size="small" />
+                                                </a>
+                                                <a href="{tpl.deleteUrl}" class="btn btn-default t3js-modal-trigger"
+                                                    data-severity="warning"
+                                                    data-title="Potvrda brisanja"
+                                                    data-bs-content="Obrisati šablon '{tpl.title}'?"
+                                                    data-button-close-text="Odustani"
+                                                    title="Obriši šablon">
+                                                    <core:icon identifier="actions-edit-delete" size="small" />
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </f:for>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </f:for>
+        </f:then>
+        <f:else>
+            <div class="callout callout-info">
+                <div class="callout-content">
+                    <div class="callout-title">Nema kreiranih šablona</div>
+                    <div class="callout-body">Dodajte prvi šablon klikom na dugme <strong>Novi šablon</strong>.</div>
+                </div>
+            </div>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

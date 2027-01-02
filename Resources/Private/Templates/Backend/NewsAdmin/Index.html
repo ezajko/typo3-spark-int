@@ -6,9 +6,22 @@
 
 <f:section name="Content">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 class="mb-0">
-            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:module.title" default="Novosti i događaji" />
-        </h1>
+        <div class="d-flex align-items-center gap-3">
+            <h1 class="mb-0">
+                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:module.title" default="Novosti i događaji" />
+            </h1>
+            <div class="btn-group btn-group-sm" role="group">
+                <f:link.action action="index" class="btn btn-primary">
+                    <core:icon identifier="content-news" size="small" />
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:tab.news" default="Vijesti" />
+                </f:link.action>
+                <f:link.action action="templates" class="btn btn-default">
+                    <core:icon identifier="actions-document-add" size="small" />
+                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:tab.templates" default="Šabloni" />
+                    <span class="badge bg-body-secondary text-body ms-1">{templateCount}</span>
+                </f:link.action>
+            </div>
+        </div>
         <span class="text-body-secondary small">
             {totalItems} zapisa
             <f:if condition="{totalItems} > 0">
@@ -19,24 +32,51 @@
 
     <f:flashMessages />
 
-    <f:comment><!-- Quick Create Templates --></f:comment>
-    <div class="card mb-3">
-        <div class="card-body py-2 px-3">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="small fw-semibold text-body-secondary me-1">
-                    <core:icon identifier="actions-add" size="small" />
-                    <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.heading" default="Brzi unos (šabloni):" />
-                </span>
-                <f:for each="{templates}" as="tpl">
-                    <a href="{tpl.url}" class="btn btn-sm btn-default d-inline-flex align-items-center gap-1"
-                        style="border-left: 3px solid {tpl.accent};">
-                        <core:icon identifier="{tpl.icon}" size="small" />
-                        <span>{tpl.label}</span>
-                    </a>
-                </f:for>
+    <f:comment><!-- Quick Create from Editable DB Templates (grouped by category) --></f:comment>
+    <f:if condition="{templateGroups}">
+        <div class="card mb-3">
+            <div class="card-body py-2 px-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small fw-semibold text-body-secondary me-1">
+                        <core:icon identifier="actions-add" size="small" />
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.heading" default="Nova iz šablona:" />
+                    </span>
+                    <f:for each="{templateGroups}" as="group">
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                                style="border-left: 3px solid {group.ink};">
+                                {group.title}
+                                <span class="badge bg-body-secondary text-body ms-1">{group.items -> f:count()}</span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <f:for each="{group.items}" as="tpl">
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2" href="{tpl.useUrl}">
+                                            <f:if condition="{tpl.isEvent}">
+                                                <f:then><core:icon identifier="actions-calendar" size="small" /></f:then>
+                                                <f:else><core:icon identifier="content-news" size="small" /></f:else>
+                                            </f:if>
+                                            <span>{tpl.title}</span>
+                                        </a>
+                                    </li>
+                                </f:for>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item small text-body-secondary" href="{group.newInCatUrl}">
+                                        <core:icon identifier="actions-add" size="small" /> Novi šablon ({group.title})
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </f:for>
+                    <f:link.action action="templates" class="btn btn-sm btn-link text-decoration-none ms-auto">
+                        <core:icon identifier="actions-open" size="small" />
+                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.manage" default="Upravljaj šablonima" />
+                    </f:link.action>
+                </div>
             </div>
         </div>
-    </div>
+    </f:if>
 
     <f:comment><!-- Health / Quick Filter Chips --></f:comment>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -295,12 +335,8 @@
                                     <a href="{item.toggleHiddenUrl}" class="btn btn-sm btn-default"
                                         title="{f:if(condition: item.hidden, then: 'Objavi', else: 'Sakrij')}">
                                         <f:if condition="{item.hidden}">
-                                            <f:then>
-                                                <core:icon identifier="actions-edit-unhide" size="small" />
-                                            </f:then>
-                                            <f:else>
-                                                <core:icon identifier="actions-edit-hide" size="small" />
-                                            </f:else>
+                                            <f:then><core:icon identifier="actions-edit-unhide" size="small" /></f:then>
+                                            <f:else><core:icon identifier="actions-edit-hide" size="small" /></f:else>
                                         </f:if>
                                     </a>
                                     <a href="{item.toggleTopUrl}" class="btn btn-sm {f:if(condition: item.isTopNews, then: 'btn-warning', else: 'btn-default')}"

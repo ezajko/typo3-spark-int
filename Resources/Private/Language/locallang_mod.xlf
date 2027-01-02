@@ -16,7 +16,19 @@
 				<source>News &amp; Events</source>
 			</trans-unit>
 			<trans-unit id="templates.heading">
-				<source>Quick create (templates):</source>
+				<source>New from template:</source>
+			</trans-unit>
+			<trans-unit id="templates.title">
+				<source>Post Templates</source>
+			</trans-unit>
+			<trans-unit id="templates.manage">
+				<source>Manage templates</source>
+			</trans-unit>
+			<trans-unit id="tab.news">
+				<source>News</source>
+			</trans-unit>
+			<trans-unit id="tab.templates">
+				<source>Templates</source>
 			</trans-unit>
 			<trans-unit id="chip.all">
 				<source>All</source>

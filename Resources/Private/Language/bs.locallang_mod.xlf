@@ -20,8 +20,24 @@
 				<target>Novosti i događaji</target>
 			</trans-unit>
 			<trans-unit id="templates.heading">
-				<source>Quick create (templates):</source>
-				<target>Brzi unos (šabloni):</target>
+				<source>New from template:</source>
+				<target>Nova iz šablona:</target>
+			</trans-unit>
+			<trans-unit id="templates.title">
+				<source>Post Templates</source>
+				<target>Šabloni objava</target>
+			</trans-unit>
+			<trans-unit id="templates.manage">
+				<source>Manage templates</source>
+				<target>Upravljaj šablonima</target>
+			</trans-unit>
+			<trans-unit id="tab.news">
+				<source>News</source>
+				<target>Vijesti</target>
+			</trans-unit>
+			<trans-unit id="tab.templates">
+				<source>Templates</source>
+				<target>Šabloni</target>
 			</trans-unit>
 			<trans-unit id="chip.all">
 				<source>All</source>
