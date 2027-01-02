@@ -16,7 +16,7 @@
 				<source>News &amp; Events</source>
 			</trans-unit>
 			<trans-unit id="templates.heading">
-				<source>New from template:</source>
+				<source>New from template</source>
 			</trans-unit>
 			<trans-unit id="templates.title">
 				<source>Post Templates</source>

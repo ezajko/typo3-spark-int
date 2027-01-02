@@ -20,8 +20,8 @@
 				<target>Novosti i događaji</target>
 			</trans-unit>
 			<trans-unit id="templates.heading">
-				<source>New from template:</source>
-				<target>Nova iz šablona:</target>
+				<source>New from template</source>
+				<target>Nova iz šablona</target>
 			</trans-unit>
 			<trans-unit id="templates.title">
 				<source>Post Templates</source>

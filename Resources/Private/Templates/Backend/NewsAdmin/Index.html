@@ -22,61 +22,54 @@
                 </f:link.action>
             </div>
         </div>
-        <span class="text-body-secondary small">
-            {totalItems} zapisa
-            <f:if condition="{totalItems} > 0">
-                (prikaz {rangeStart}–{rangeEnd})
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-body-secondary small">
+                {totalItems} zapisa<f:if condition="{totalItems} > 0"> ({rangeStart}–{rangeEnd})</f:if>
+            </span>
+            <f:if condition="{templateGroups}">
+                <div class="dropdown">
+                    <button type="button" class="btn btn-sm btn-primary dropdown-toggle d-inline-flex align-items-center gap-1"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <core:icon identifier="actions-add" size="small" />
+                        <span>
+                            <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.heading" default="Nova iz šablona" />
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 290px; max-height: 70vh; overflow-y: auto;">
+                        <f:for each="{templateGroups}" as="group" iteration="gi">
+                            <f:if condition="{gi.index} > 0">
+                                <li><hr class="dropdown-divider my-1" /></li>
+                            </f:if>
+                            <li class="dropdown-header py-1 px-3 d-flex align-items-center gap-2 fw-semibold" style="color: {group.ink};">
+                                <span style="display: inline-block; width: 8px; height: 8px; background-color: {group.ink};"></span>
+                                {group.title}
+                            </li>
+                            <f:for each="{group.items}" as="tpl">
+                                <li>
+                                    <a class="dropdown-item py-1 px-3 d-flex align-items-center gap-2" href="{tpl.useUrl}">
+                                        <f:if condition="{tpl.isEvent}">
+                                            <f:then><core:icon identifier="actions-calendar" size="small" /></f:then>
+                                            <f:else><core:icon identifier="content-news" size="small" /></f:else>
+                                        </f:if>
+                                        <span class="small">{tpl.title}</span>
+                                    </a>
+                                </li>
+                            </f:for>
+                        </f:for>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                            <f:link.action action="templates" class="dropdown-item py-1 px-3 small text-body-secondary">
+                                <core:icon identifier="actions-open" size="small" />
+                                <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.manage" default="Upravljaj šablonima" />
+                            </f:link.action>
+                        </li>
+                    </ul>
+                </div>
             </f:if>
-        </span>
+        </div>
     </div>
 
     <f:flashMessages />
-
-    <f:comment><!-- Quick Create from Editable DB Templates (grouped by category) --></f:comment>
-    <f:if condition="{templateGroups}">
-        <div class="card mb-3">
-            <div class="card-body py-2 px-3">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="small fw-semibold text-body-secondary me-1">
-                        <core:icon identifier="actions-add" size="small" />
-                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.heading" default="Nova iz šablona:" />
-                    </span>
-                    <f:for each="{templateGroups}" as="group">
-                        <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
-                                style="border-left: 3px solid {group.ink};">
-                                {group.title}
-                                <span class="badge bg-body-secondary text-body ms-1">{group.items -> f:count()}</span>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <f:for each="{group.items}" as="tpl">
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2" href="{tpl.useUrl}">
-                                            <f:if condition="{tpl.isEvent}">
-                                                <f:then><core:icon identifier="actions-calendar" size="small" /></f:then>
-                                                <f:else><core:icon identifier="content-news" size="small" /></f:else>
-                                            </f:if>
-                                            <span>{tpl.title}</span>
-                                        </a>
-                                    </li>
-                                </f:for>
-                                <li><hr class="dropdown-divider" /></li>
-                                <li>
-                                    <a class="dropdown-item small text-body-secondary" href="{group.newInCatUrl}">
-                                        <core:icon identifier="actions-add" size="small" /> Novi šablon ({group.title})
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </f:for>
-                    <f:link.action action="templates" class="btn btn-sm btn-link text-decoration-none ms-auto">
-                        <core:icon identifier="actions-open" size="small" />
-                        <f:translate key="LLL:EXT:spark_int/Resources/Private/Language/locallang_mod.xlf:templates.manage" default="Upravljaj šablonima" />
-                    </f:link.action>
-                </div>
-            </div>
-        </div>
-    </f:if>
 
     <f:comment><!-- Health / Quick Filter Chips --></f:comment>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
